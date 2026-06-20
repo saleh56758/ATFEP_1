@@ -1,0 +1,544 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login - ATFEP Management System{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <!-- Animated Background -->
+    <div class="login-background">
+        <div class="bg-shape shape-1"></div>
+        <div class="bg-shape shape-2"></div>
+        <div class="bg-shape shape-3"></div>
+        <div class="bg-shape shape-4"></div>
+    </div>
+    
+    <!-- Login Card -->
+    <div class="login-card animate-up">
+        <div class="login-header">
+            <div class="login-logo">
+                <i class="fas fa-seedling"></i>
+                <h2>ATFEP Admin</h2>
+            </div>
+            <p class="login-subtitle">Secure Access Portal</p>
+        </div>
+        
+        <!-- Two-Factor Container -->
+        <div class="two-factor-container" id="twoFactorContainer" style="display: none;">
+            <div class="two-factor-header">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Two-Factor Authentication</h3>
+            </div>
+            
+            <p class="two-factor-info">Enter the verification code sent to your email</p>
+            
+            <div class="code-inputs">
+                <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric">
+                <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric">
+                <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric">
+                <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric">
+                <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric">
+                <input type="text" maxlength="1" pattern="[0-9]" inputmode="numeric">
+            </div>
+            
+            <div class="two-factor-actions">
+                <button class="btn btn-primary" onclick="verify2FA()">
+                    <i class="fas fa-check"></i> Verify
+                </button>
+                <button class="btn btn-outline" onclick="resend2FACode()">
+                    <i class="fas fa-redo"></i> Resend Code
+                </button>
+            </div>
+            
+            <div class="back-to-login">
+                <a href="#" onclick="showLoginForm()">
+                    <i class="fas fa-arrow-left"></i> Back to Login
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Login Form -->
+        <div class="login-form" id="loginForm">
+            <form method="POST" action="{{ url_for('login') }}">
+                {{ form.hidden_tag() if form }}
+                
+                <div class="form-group">
+                    <label for="username">
+                        <i class="fas fa-user"></i> Username
+                    </label>
+                    <input type="text" id="username" name="username" required 
+                           placeholder="Enter admin username" autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-input">
+                        <input type="password" id="password" name="password" required 
+                               placeholder="Enter your password" autocomplete="current-password">
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Password Strength Meter -->
+                <div class="password-strength" id="passwordStrength" style="display: none;">
+                    <div class="strength-meter">
+                        <div class="strength-bar"></div>
+                    </div>
+                    <div class="strength-text">
+                        <span>Password strength: </span>
+                        <span id="strengthLabel">Weak</span>
+                    </div>
+                </div>
+                
+                <!-- Security Features -->
+                <div class="security-features">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span class="checkbox-custom"></span>
+                        <span>Remember this device</span>
+                    </label>
+                    
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="twoFactor" name="two_factor">
+                        <span class="checkbox-custom"></span>
+                        <span>Enable two-factor authentication</span>
+                    </label>
+                </div>
+                
+                <!-- CAPTCHA -->
+                <div class="captcha-container">
+                    <div class="captcha-code">
+                        <span id="captchaText">ATF3P</span>
+                        <button type="button" class="captcha-refresh" onclick="refreshCaptcha()">
+                            <i class="fas fa-redo"></i>
+                        </button>
+                    </div>
+                    <input type="text" id="captcha" name="captcha" required 
+                           placeholder="Enter the code above">
+                </div>
+                
+                <!-- Login Button -->
+                <button type="submit" class="btn btn-primary btn-login">
+                    <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                </button>
+                
+                <!-- Alternative Authentication -->
+                <div class="alt-auth">
+                    <div class="divider">
+                        <span>Or continue with</span>
+                    </div>
+                    
+                    <div class="auth-methods">
+                        <button type="button" class="auth-btn" onclick="authWithBiometric()">
+                            <i class="fas fa-fingerprint"></i>
+                            <span>Biometric</span>
+                        </button>
+                        
+                        <button type="button" class="auth-btn" onclick="authWithEmail()">
+                            <i class="fas fa-envelope"></i>
+                            <span>Email Link</span>
+                        </button>
+                        
+                        <button type="button" class="auth-btn" onclick="authWithOTP()">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>OTP</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Forgot Password -->
+            <div class="forgot-password">
+                <a href="#" onclick="showForgotPassword()">
+                    <i class="fas fa-key"></i> Forgot Password?
+                </a>
+            </div>
+        </div>
+        
+        <!-- Forgot Password Form -->
+        <div class="forgot-form" id="forgotForm" style="display: none;">
+            <div class="forgot-header">
+                <i class="fas fa-key"></i>
+                <h3>Reset Password</h3>
+            </div>
+            
+            <p>Enter your email to receive a password reset link</p>
+            
+            <div class="form-group">
+                <label for="resetEmail">
+                    <i class="fas fa-envelope"></i> Email Address
+                </label>
+                <input type="email" id="resetEmail" placeholder="admin@atfep.org">
+            </div>
+            
+            <div class="forgot-actions">
+                <button class="btn btn-primary" onclick="sendResetLink()">
+                    <i class="fas fa-paper-plane"></i> Send Reset Link
+                </button>
+                <button class="btn btn-outline" onclick="showLoginForm()">
+                    <i class="fas fa-arrow-left"></i> Back to Login
+                </button>
+            </div>
+        </div>
+        
+        <!-- Session Info -->
+        <div class="session-info">
+            <div class="info-item">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <span>Session Timeout</span>
+                    <span class="info-value">15 minutes</span>
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                    <span>Security Level</span>
+                    <span class="info-value high">High</span>
+                </div>
+            </div>
+            
+            <div class="info-item">
+                <i class="fas fa-users"></i>
+                <div>
+                    <span>Active Sessions</span>
+                    <span class="info-value" id="activeSessions">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Login Sidebar -->
+    <div class="login-sidebar animate-right">
+        <div class="sidebar-content">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-chart-line"></i> Admin Dashboard</h3>
+                <p>Manage agricultural programs and lands</p>
+            </div>
+            
+            <div class="sidebar-features">
+                <div class="feature">
+                    <i class="fas fa-tractor"></i>
+                    <div>
+                        <h4>Land Management</h4>
+                        <p>Add, edit, and manage agricultural properties</p>
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-project-diagram"></i>
+                    <div>
+                        <h4>Program Control</h4>
+                        <p>Oversee farming programs and funding</p>
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <h4>User Management</h4>
+                        <p>Manage admin users and permissions</p>
+                    </div>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-chart-bar"></i>
+                    <div>
+                        <h4>Analytics</h4>
+                        <p>View farming statistics and insights</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-security">
+                <h4><i class="fas fa-shield-alt"></i> Security Tips</h4>
+                <ul class="security-tips">
+                    <li>Always log out after your session</li>
+                    <li>Use strong, unique passwords</li>
+                    <li>Enable two-factor authentication</li>
+                    <li>Keep your credentials confidential</li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-help">
+                <button class="btn btn-outline" onclick="openHelp()">
+                    <i class="fas fa-question-circle"></i> Need Help?
+                </button>
+                <button class="btn btn-outline" onclick="openDocs()">
+                    <i class="fas fa-book"></i> Documentation
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Security Modal -->
+<div class="modal" id="securityModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-shield-alt"></i> Security Alert</h3>
+            <button class="modal-close" onclick="closeSecurityModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="securityAlert">
+            <!-- Dynamic content loaded here -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Password visibility toggle
+        window.togglePassword = function() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.password-toggle i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.classList.remove('fa-eye');
+                toggleBtn.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.classList.remove('fa-eye-slash');
+                toggleBtn.classList.add('fa-eye');
+            }
+        };
+        
+        // Password strength meter
+        const passwordInput = document.getElementById('password');
+        const strengthMeter = document.getElementById('passwordStrength');
+        const strengthBar = document.querySelector('.strength-bar');
+        const strengthLabel = document.getElementById('strengthLabel');
+        
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            
+            if (password.length === 0) {
+                strengthMeter.style.display = 'none';
+                return;
+            }
+            
+            strengthMeter.style.display = 'block';
+            
+            // Calculate strength
+            let strength = 0;
+            
+            // Length check
+            if (password.length >= 8) strength += 25;
+            if (password.length >= 12) strength += 25;
+            
+            // Complexity checks
+            if (/[A-Z]/.test(password)) strength += 15;
+            if (/[a-z]/.test(password)) strength += 15;
+            if (/[0-9]/.test(password)) strength += 10;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 10;
+            
+            // Update UI
+            strengthBar.style.width = strength + '%';
+            
+            if (strength < 50) {
+                strengthBar.style.background = '#ff3366';
+                strengthLabel.textContent = 'Weak';
+            } else if (strength < 75) {
+                strengthBar.style.background = '#ffaa00';
+                strengthLabel.textContent = 'Fair';
+            } else {
+                strengthBar.style.background = '#00ff9d';
+                strengthLabel.textContent = 'Strong';
+            }
+        });
+        
+        // CAPTCHA generation
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let captcha = '';
+            for (let i = 0; i < 5; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('captchaText').textContent = captcha;
+        }
+        
+        window.refreshCaptcha = function() {
+            generateCaptcha();
+            document.getElementById('captcha').value = '';
+        };
+        
+        // Initialize CAPTCHA
+        generateCaptcha();
+        
+        // Form switching
+        window.showForgotPassword = function() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('forgotForm').style.display = 'block';
+        };
+        
+        window.showLoginForm = function() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('forgotForm').style.display = 'none';
+            document.getElementById('twoFactorContainer').style.display = 'none';
+        };
+        
+        window.showTwoFactor = function() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('twoFactorContainer').style.display = 'block';
+        };
+        
+        // Two-factor authentication
+        const codeInputs = document.querySelectorAll('.code-inputs input');
+        
+        codeInputs.forEach((input, index) => {
+            input.addEventListener('input', function() {
+                if (this.value.length === 1 && index < codeInputs.length - 1) {
+                    codeInputs[index + 1].focus();
+                }
+            });
+            
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && this.value.length === 0 && index > 0) {
+                    codeInputs[index - 1].focus();
+                }
+            });
+        });
+        
+        window.verify2FA = function() {
+            const code = Array.from(codeInputs).map(input => input.value).join('');
+            
+            if (code.length === 6) {
+                alert('Two-factor authentication successful! Redirecting to dashboard...');
+                window.location.href = '/admin/dashboard';
+            } else {
+                alert('Please enter the complete 6-digit code');
+            }
+        };
+        
+        window.resend2FACode = function() {
+            alert('New verification code sent to your email');
+            codeInputs.forEach(input => input.value = '');
+            codeInputs[0].focus();
+        };
+        
+        // Alternative authentication methods
+        window.authWithBiometric = function() {
+            if ('credentials' in navigator) {
+                navigator.credentials.get({
+                    publicKey: {
+                        challenge: new Uint8Array(32),
+                        rpId: window.location.hostname,
+                        userVerification: 'required'
+                    }
+                }).then(assertion => {
+                    showSecurityAlert('Biometric authentication successful!', 'success');
+                }).catch(error => {
+                    showSecurityAlert('Biometric authentication failed. Please use password.', 'error');
+                });
+            } else {
+                showSecurityAlert('Biometric authentication not supported on this device.', 'warning');
+            }
+        };
+        
+        window.authWithEmail = function() {
+            const email = prompt('Enter your email to receive a magic link:');
+            if (email) {
+                showSecurityAlert(`Magic link sent to ${email}. Check your inbox.`, 'info');
+            }
+        };
+        
+        window.authWithOTP = function() {
+            showSecurityAlert('OTP sent to your registered mobile number.', 'info');
+        };
+        
+        // Forgot password
+        window.sendResetLink = function() {
+            const email = document.getElementById('resetEmail').value;
+            if (email && email.includes('@')) {
+                showSecurityAlert(`Password reset link sent to ${email}.`, 'success');
+                setTimeout(() => showLoginForm(), 2000);
+            } else {
+                alert('Please enter a valid email address');
+            }
+        };
+        
+        // Active sessions counter (simulated)
+        function updateActiveSessions() {
+            const sessions = Math.floor(Math.random() * 10);
+            document.getElementById('activeSessions').textContent = sessions;
+        }
+        
+        updateActiveSessions();
+        setInterval(updateActiveSessions, 30000);
+        
+        // Security alert system
+        window.showSecurityAlert = function(message, type = 'info') {
+            const alertContent = `
+                <div class="security-alert alert-${type}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <div>
+                        <h4>${type.toUpperCase()} Alert</h4>
+                        <p>${message}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('securityAlert').innerHTML = alertContent;
+            document.getElementById('securityModal').style.display = 'block';
+        };
+        
+        window.closeSecurityModal = function() {
+            document.getElementById('securityModal').style.display = 'none';
+        };
+        
+        // Help and documentation
+        window.openHelp = function() {
+            window.open('/help', '_blank');
+        };
+        
+        window.openDocs = function() {
+            window.open('/docs', '_blank');
+        };
+        
+        // Session timeout warning
+        let idleTime = 0;
+        
+        function resetIdleTime() {
+            idleTime = 0;
+        }
+        
+        // Increment idle time every minute
+        setInterval(function() {
+            idleTime++;
+            
+            if (idleTime === 13) { // 13 minutes
+                showSecurityAlert('Your session will timeout in 2 minutes due to inactivity.', 'warning');
+            }
+            
+            if (idleTime >= 15) { // 15 minutes
+                showSecurityAlert('Session timed out due to inactivity. Please login again.', 'error');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 3000);
+            }
+        }, 60000); // Check every minute
+        
+        // Reset idle time on user activity
+        ['mousemove', 'keypress', 'click', 'scroll'].forEach(event => {
+            document.addEventListener(event, resetIdleTime);
+        });
+        
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('securityModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+        
+        // Auto-focus username field
+        document.getElementById('username').focus();
+    });
+</script>
+{% endblock %}

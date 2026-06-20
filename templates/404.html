@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - ATFEP{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-content">
+        <div class="error-code">404</div>
+        <h1>Agricultural Path Not Found</h1>
+        <p>The farming resource you're looking for has either been harvested or hasn't been planted yet.</p>
+        
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                <i class="fas fa-home"></i> Return to Home
+            </a>
+            <a href="{{ url_for('lands') }}" class="btn btn-secondary">
+                <i class="fas fa-tractor"></i> Browse Lands
+            </a>
+        </div>
+        
+        <div class="error-search">
+            <input type="text" placeholder="Search for farming resources...">
+            <button class="btn btn-primary">
+                <i class="fas fa-search"></i> Search
+            </button>
+        </div>
+    </div>
+    
+    <div class="error-image">
+        <img src="{{ url_for('static', filename='images/farm1.jpg') }}" alt="Farm Field">
+    </div>
+</div>
+{% endblock %}

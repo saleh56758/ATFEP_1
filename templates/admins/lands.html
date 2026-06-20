@@ -1,0 +1,849 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Lands - ATFEP Admin{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-header">
+            <div class="admin-profile">
+                <div class="profile-avatar">
+                    <img src="https://via.placeholder.com/80" alt="Admin">
+                    <span class="status online"></span>
+                </div>
+                <div class="profile-info">
+                    <h3>{{ current_user.username }}</h3>
+                    <p>Land Manager</p>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul class="nav-menu">
+                <li>
+                    <a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('admin_lands') }}" class="nav-link active">
+                        <i class="fas fa-tractor"></i>
+                        <span>Lands</span>
+                        <span class="badge">{{ lands.total }}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('admin_programs') }}" class="nav-link">
+                        <i class="fas fa-project-diagram"></i>
+                        <span>Programs</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#reports" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#settings" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="admin-content">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-left">
+                <h1><i class="fas fa-tractor"></i> Manage Lands</h1>
+                <p class="subtitle">Manage agricultural land listings and properties</p>
+            </div>
+            
+            <div class="header-right">
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="addNewLand()">
+                        <i class="fas fa-plus"></i> Add New Land
+                    </button>
+                    
+                    <div class="dropdown">
+                        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="exportCSV()">CSV</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="exportExcel()">Excel</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="exportPDF()">PDF</a></li>
+                        </ul>
+                    </div>
+                    
+                    <button class="btn btn-outline" onclick="bulkActions()">
+                        <i class="fas fa-tasks"></i> Bulk Actions
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Filters and Search -->
+        <section class="filters-section">
+            <div class="filter-card">
+                <div class="filter-header">
+                    <h4><i class="fas fa-filter"></i> Filter Lands</h4>
+                    <button class="btn btn-sm btn-outline" onclick="resetFilters()">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+                
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select class="filter-select" id="statusFilter">
+                            <option value="">All Status</option>
+                            <option value="available">Available</option>
+                            <option value="sold">Sold</option>
+                            <option value="pending">Pending</option>
+                            <option value="featured">Featured</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Location</label>
+                        <select class="filter-select" id="locationFilter">
+                            <option value="">All Locations</option>
+                            <option value="california">California</option>
+                            <option value="texas">Texas</option>
+                            <option value="iowa">Iowa</option>
+                            <option value="nebraska">Nebraska</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Size Range (acres)</label>
+                        <div class="range-inputs">
+                            <input type="number" placeholder="Min" id="sizeMin">
+                            <span>to</span>
+                            <input type="number" placeholder="Max" id="sizeMax">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Price Range</label>
+                        <div class="range-inputs">
+                            <input type="number" placeholder="$ Min" id="priceMin">
+                            <span>to</span>
+                            <input type="number" placeholder="$ Max" id="priceMax">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Date Added</label>
+                        <select class="filter-select" id="dateFilter">
+                            <option value="">Any Date</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-actions">
+                        <button class="btn btn-primary" onclick="applyFilters()">
+                            <i class="fas fa-search"></i> Apply Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="search-card">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search lands by title, location, or description..." 
+                           id="searchInput" value="{{ request.args.get('search', '') }}">
+                    <button class="btn btn-primary" onclick="performSearch()">
+                        Search
+                    </button>
+                </div>
+                
+                <div class="search-stats">
+                    <span>Showing {{ lands.items|length }} of {{ lands.total }} lands</span>
+                    <span>Page {{ lands.page }} of {{ lands.pages }}</span>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Lands Table -->
+        <section class="table-section">
+            <div class="table-card">
+                <div class="table-header">
+                    <h3><i class="fas fa-list"></i> Land Listings</h3>
+                    
+                    <div class="table-actions">
+                        <div class="bulk-select">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="selectAll">
+                                <span class="checkbox-custom"></span>
+                                <span>Select All</span>
+                            </label>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-sm btn-outline" onclick="bulkDelete()">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="bulkFeature()">
+                                <i class="fas fa-star"></i> Feature
+                            </button>
+                            <button class="btn btn-sm btn-outline" onclick="bulkExport()">
+                                <i class="fas fa-download"></i> Export Selected
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="data-table" id="landsTable">
+                        <thead>
+                            <tr>
+                                <th width="50">Select</th>
+                                <th width="80">Image</th>
+                                <th>Title</th>
+                                <th>Location</th>
+                                <th>Size</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Views</th>
+                                <th>Created</th>
+                                <th width="150">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for land in lands.items %}
+                            <tr data-land-id="{{ land.id }}">
+                                <td>
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" class="land-select" value="{{ land.id }}">
+                                        <span class="checkbox-custom"></span>
+                                    </label>
+                                </td>
+                                <td>
+                                    <div class="table-image">
+                                        <img src="{{ url_for('static', filename='images/farm' ~ (loop.index % 3 + 1) ~ '.jpg') }}" 
+                                             alt="{{ land.title }}">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="table-title">
+                                        <strong>{{ land.title }}</strong>
+                                        {% if land.is_featured %}
+                                        <span class="badge-featured">Featured</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>{{ land.location }}</td>
+                                <td>{{ land.size }} acres</td>
+                                <td>${{ "{:,.0f}".format(land.price) }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ 'available' if land.is_available else 'sold' }}">
+                                        {{ 'Available' if land.is_available else 'Sold' }}
+                                    </span>
+                                </td>
+                                <td>{{ land.views }}</td>
+                                <td>{{ land.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-icon" onclick="editLand('{{ land.id }}')" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn-icon" onclick="viewLand('{{ land.id }}')" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn-icon" onclick="toggleFeature('{{ land.id }}')" 
+                                                title="{{ 'Remove Feature' if land.is_featured else 'Feature' }}">
+                                            <i class="fas fa-star {{ 'featured' if land.is_featured }}"></i>
+                                        </button>
+                                        <button class="btn-icon btn-danger" onclick="deleteLand('{{ land.id }}')" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if lands.pages > 1 %}
+                <div class="table-footer">
+                    <div class="pagination-info">
+                        Showing {{ ((lands.page - 1) * lands.per_page) + 1 }} to 
+                        {{ min(lands.page * lands.per_page, lands.total) }} of {{ lands.total }} entries
+                    </div>
+                    
+                    <div class="pagination">
+                        {% if lands.has_prev %}
+                        <a href="{{ url_for('admin_lands', page=lands.prev_num, search=request.args.get('search', '')) }}" 
+                           class="page-link">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                        {% endif %}
+                        
+                        {% for page_num in lands.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                {% if page_num == lands.page %}
+                                <span class="page-link active">{{ page_num }}</span>
+                                {% else %}
+                                <a href="{{ url_for('admin_lands', page=page_num, search=request.args.get('search', '')) }}" 
+                                   class="page-link">{{ page_num }}</a>
+                                {% endif %}
+                            {% else %}
+                                <span class="page-link disabled">...</span>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if lands.has_next %}
+                        <a href="{{ url_for('admin_lands', page=lands.next_num, search=request.args.get('search', '')) }}" 
+                           class="page-link">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+        
+        <!-- Statistics -->
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tractor"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ lands.total }}</h3>
+                        <p>Total Lands</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>${{ "{:,.0f}".format(total_value) if total_value else '0' }}</h3>
+                        <p>Total Value</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ total_views if total_views else '0' }}</h3>
+                        <p>Total Views</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ featured_count if featured_count else '0' }}</h3>
+                        <p>Featured Lands</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+            
+            <div class="actions-grid">
+                <button class="action-card" onclick="importLands()">
+                    <div class="action-icon">
+                        <i class="fas fa-file-import"></i>
+                    </div>
+                    <h4>Import Lands</h4>
+                    <p>Bulk import from CSV/Excel</p>
+                </button>
+                
+                <button class="action-card" onclick="generateReports()">
+                    <div class="action-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h4>Generate Reports</h4>
+                    <p>Create land analytics reports</p>
+                </button>
+                
+                <button class="action-card" onclick="manageImages()">
+                    <div class="action-icon">
+                        <i class="fas fa-images"></i>
+                    </div>
+                    <h4>Manage Images</h4>
+                    <p>Bulk image upload/management</p>
+                </button>
+                
+                <button class="action-card" onclick="duplicateLands()">
+                    <div class="action-icon">
+                        <i class="fas fa-copy"></i>
+                    </div>
+                    <h4>Duplicate Lands</h4>
+                    <p>Clone existing land listings</p>
+                </button>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Bulk Actions Modal -->
+<div class="modal" id="bulkActionsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Bulk Actions</h3>
+            <button class="modal-close" onclick="closeBulkModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="bulk-options">
+                <div class="option-group">
+                    <h4>Update Status</h4>
+                    <select class="form-control" id="bulkStatus">
+                        <option value="">Select Status</option>
+                        <option value="available">Available</option>
+                        <option value="sold">Sold</option>
+                        <option value="pending">Pending</option>
+                        <option value="featured">Featured</option>
+                        <option value="unfeatured">Remove Featured</option>
+                    </select>
+                </div>
+                
+                <div class="option-group">
+                    <h4>Update Category</h4>
+                    <select class="form-control" id="bulkCategory">
+                        <option value="">Select Category</option>
+                        <option value="farmland">Farmland</option>
+                        <option value="ranch">Ranch</option>
+                        <option value="orchard">Orchard</option>
+                        <option value="vineyard">Vineyard</option>
+                    </select>
+                </div>
+                
+                <div class="option-group">
+                    <h4>Add Tag</h4>
+                    <input type="text" class="form-control" id="bulkTag" placeholder="Enter tag...">
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="applyBulkActions()">
+                    <i class="fas fa-check"></i> Apply to Selected
+                </button>
+                <button class="btn btn-outline" onclick="closeBulkModal()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal" id="deleteModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-exclamation-triangle"></i> Confirm Deletion</h3>
+            <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to delete the selected land(s)? This action cannot be undone.</p>
+            
+            <div class="delete-options">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="deleteImages">
+                    <span class="checkbox-custom"></span>
+                    <span>Also delete associated images</span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-danger" onclick="confirmDelete()">
+                <i class="fas fa-trash"></i> Delete
+            </button>
+            <button class="btn btn-outline" onclick="closeDeleteModal()">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize DataTable
+        $('#landsTable').DataTable({
+            paging: false,
+            searching: false,
+            info: false,
+            ordering: true,
+            order: [[8, 'desc']], // Sort by created date descending
+            language: {
+                emptyTable: "No lands found"
+            }
+        });
+        
+        // Select All functionality
+        const selectAll = document.getElementById('selectAll');
+        const landSelects = document.querySelectorAll('.land-select');
+        
+        selectAll.addEventListener('change', function() {
+            landSelects.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+        
+        // Update select all when individual checkboxes change
+        landSelects.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const allChecked = Array.from(landSelects).every(cb => cb.checked);
+                selectAll.checked = allChecked;
+            });
+        });
+        
+        // Search functionality
+        window.performSearch = function() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            if (searchTerm) {
+                window.location.href = "{{ url_for('admin_lands') }}?search=" + encodeURIComponent(searchTerm);
+            } else {
+                window.location.href = "{{ url_for('admin_lands') }}";
+            }
+        };
+        
+        // Filter functionality
+        window.applyFilters = function() {
+            const status = document.getElementById('statusFilter').value;
+            const location = document.getElementById('locationFilter').value;
+            const sizeMin = document.getElementById('sizeMin').value;
+            const sizeMax = document.getElementById('sizeMax').value;
+            const priceMin = document.getElementById('priceMin').value;
+            const priceMax = document.getElementById('priceMax').value;
+            const date = document.getElementById('dateFilter').value;
+            
+            // Build query string
+            let query = [];
+            if (status) query.push(`status=${status}`);
+            if (location) query.push(`location=${location}`);
+            if (sizeMin) query.push(`size_min=${sizeMin}`);
+            if (sizeMax) query.push(`size_max=${sizeMax}`);
+            if (priceMin) query.push(`price_min=${priceMin}`);
+            if (priceMax) query.push(`price_max=${priceMax}`);
+            if (date) query.push(`date=${date}`);
+            
+            if (query.length > 0) {
+                window.location.href = "{{ url_for('admin_lands') }}?" + query.join('&');
+            } else {
+                window.location.href = "{{ url_for('admin_lands') }}";
+            }
+        };
+        
+        window.resetFilters = function() {
+            document.getElementById('statusFilter').value = '';
+            document.getElementById('locationFilter').value = '';
+            document.getElementById('sizeMin').value = '';
+            document.getElementById('sizeMax').value = '';
+            document.getElementById('priceMin').value = '';
+            document.getElementById('priceMax').value = '';
+            document.getElementById('dateFilter').value = '';
+            applyFilters();
+        };
+        
+        // CRUD Operations
+        window.addNewLand = function() {
+            window.location.href = '/admin/lands/create';
+        };
+        
+        window.editLand = function(landId) {
+            window.location.href = `/admin/lands/${landId}/edit`;
+        };
+        
+        window.viewLand = function(landId) {
+            window.open(`/lands/${landId}`, '_blank');
+        };
+        
+        window.toggleFeature = function(landId) {
+            fetch(`/admin/lands/${landId}/toggle-feature`, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        };
+        
+        window.deleteLand = function(landId) {
+            const selectedIds = landId ? [landId] : getSelectedLandIds();
+            
+            if (selectedIds.length === 0) {
+                alert('Please select at least one land to delete.');
+                return;
+            }
+            
+            // Store IDs for confirmation
+            window.pendingDeleteIds = selectedIds;
+            document.getElementById('deleteModal').style.display = 'block';
+        };
+        
+        window.confirmDelete = function() {
+            const deleteImages = document.getElementById('deleteImages').checked;
+            const landIds = window.pendingDeleteIds;
+            
+            fetch('/admin/lands/bulk-delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    ids: landIds,
+                    delete_images: deleteImages
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`${data.count} land(s) deleted successfully.`);
+                    location.reload();
+                } else {
+                    alert('Error deleting lands: ' + data.message);
+                }
+            })
+            .finally(() => {
+                closeDeleteModal();
+            });
+        };
+        
+        // Bulk Actions
+        window.bulkActions = function() {
+            const selectedIds = getSelectedLandIds();
+            
+            if (selectedIds.length === 0) {
+                alert('Please select lands to perform bulk actions.');
+                return;
+            }
+            
+            window.selectedLandIds = selectedIds;
+            document.getElementById('bulkActionsModal').style.display = 'block';
+        };
+        
+        window.applyBulkActions = function() {
+            const status = document.getElementById('bulkStatus').value;
+            const category = document.getElementById('bulkCategory').value;
+            const tag = document.getElementById('bulkTag').value;
+            
+            const updates = {};
+            if (status) updates.status = status;
+            if (category) updates.category = category;
+            if (tag) updates.tag = tag;
+            
+            if (Object.keys(updates).length === 0) {
+                alert('Please select at least one action to apply.');
+                return;
+            }
+            
+            fetch('/admin/lands/bulk-update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    ids: window.selectedLandIds,
+                    updates: updates
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Updated ${data.count} land(s) successfully.`);
+                    location.reload();
+                }
+            });
+        };
+        
+        window.bulkDelete = function() {
+            deleteLand();
+        };
+        
+        window.bulkFeature = function() {
+            const selectedIds = getSelectedLandIds();
+            
+            if (selectedIds.length === 0) {
+                alert('Please select lands to feature.');
+                return;
+            }
+            
+            fetch('/admin/lands/bulk-feature', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    ids: selectedIds,
+                    feature: true
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Featured ${data.count} land(s) successfully.`);
+                    location.reload();
+                }
+            });
+        };
+        
+        window.bulkExport = function() {
+            const selectedIds = getSelectedLandIds();
+            
+            if (selectedIds.length === 0) {
+                alert('Please select lands to export.');
+                return;
+            }
+            
+            const params = new URLSearchParams();
+            selectedIds.forEach(id => params.append('ids[]', id));
+            
+            window.open('/admin/lands/export?' + params.toString(), '_blank');
+        };
+        
+        // Export functions
+        window.exportCSV = function() {
+            window.open('/admin/lands/export?format=csv', '_blank');
+        };
+        
+        window.exportExcel = function() {
+            window.open('/admin/lands/export?format=excel', '_blank');
+        };
+        
+        window.exportPDF = function() {
+            window.open('/admin/lands/export?format=pdf', '_blank');
+        };
+        
+        // Quick Actions
+        window.importLands = function() {
+            alert('Land import feature would open here.');
+        };
+        
+        window.generateReports = function() {
+            alert('Report generation would start.');
+        };
+        
+        window.manageImages = function() {
+            alert('Image management would open.');
+        };
+        
+        window.duplicateLands = function() {
+            const selectedIds = getSelectedLandIds();
+            
+            if (selectedIds.length === 0) {
+                alert('Please select lands to duplicate.');
+                return;
+            }
+            
+            if (confirm(`Duplicate ${selectedIds.length} selected land(s)?`)) {
+                fetch('/admin/lands/duplicate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        ids: selectedIds
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`Duplicated ${data.count} land(s) successfully.`);
+                        location.reload();
+                    }
+                });
+            }
+        };
+        
+        // Helper functions
+        function getSelectedLandIds() {
+            const selected = [];
+            document.querySelectorAll('.land-select:checked').forEach(checkbox => {
+                selected.push(checkbox.value);
+            });
+            return selected;
+        }
+        
+        function closeBulkModal() {
+            document.getElementById('bulkActionsModal').style.display = 'none';
+        }
+        
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+        
+        // Close modals on outside click
+        window.onclick = function(event) {
+            const bulkModal = document.getElementById('bulkActionsModal');
+            const deleteModal = document.getElementById('deleteModal');
+            
+            if (event.target === bulkModal) bulkModal.style.display = 'none';
+            if (event.target === deleteModal) deleteModal.style.display = 'none';
+        };
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + F for search focus
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+            
+            // Ctrl/Cmd + A for select all
+            if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
+                e.preventDefault();
+                selectAll.checked = !selectAll.checked;
+                selectAll.dispatchEvent(new Event('change'));
+            }
+            
+            // Delete key for bulk delete
+            if (e.key === 'Delete') {
+                e.preventDefault();
+                bulkDelete();
+            }
+        });
+        
+        // Auto-refresh every 5 minutes
+        setInterval(() => {
+            if (document.hasFocus()) {
+                location.reload();
+            }
+        }, 300000);
+    });
+</script>
+{% endblock %}

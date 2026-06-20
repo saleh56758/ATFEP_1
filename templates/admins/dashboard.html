@@ -1,0 +1,758 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - ATFEP Management{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-header">
+            <div class="admin-profile">
+                <div class="profile-avatar">
+                    <img src="https://via.placeholder.com/80" alt="Admin">
+                    <span class="status online"></span>
+                </div>
+                <div class="profile-info">
+                    <h3>{{ current_user.username }}</h3>
+                    <p>Administrator</p>
+                    <span class="role-badge">Super Admin</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-stats">
+                <div class="stat">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <span>Last Login</span>
+                        <span class="stat-value">{{ current_user.last_login.strftime('%H:%M') if current_user.last_login else 'First login' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul class="nav-menu">
+                <li>
+                    <a href="#dashboard" class="nav-link active">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('admin_lands') }}" class="nav-link">
+                        <i class="fas fa-tractor"></i>
+                        <span>Lands</span>
+                        <span class="badge">{{ stats.total_lands }}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('admin_programs') }}" class="nav-link">
+                        <i class="fas fa-project-diagram"></i>
+                        <span>Programs</span>
+                        <span class="badge">{{ stats.total_programs }}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#inquiries" class="nav-link">
+                        <i class="fas fa-inbox"></i>
+                        <span>Inquiries</span>
+                        <span class="badge badge-new">{{ stats.new_inquiries }}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#users" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>Users</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#analytics" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#settings" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="system-status">
+                <h4><i class="fas fa-server"></i> System Status</h4>
+                <div class="status-item">
+                    <span>Database</span>
+                    <span class="status-indicator online"></span>
+                </div>
+                <div class="status-item">
+                    <span>Storage</span>
+                    <span class="status-indicator warning"></span>
+                </div>
+                <div class="status-item">
+                    <span>API</span>
+                    <span class="status-indicator online"></span>
+                </div>
+            </div>
+            
+            <button class="btn btn-sm btn-primary btn-block" onclick="refreshDashboard()">
+                <i class="fas fa-sync-alt"></i> Refresh Dashboard
+            </button>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="admin-content">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-left">
+                <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                <p class="subtitle">Welcome back, {{ current_user.username }}! Here's what's happening.</p>
+            </div>
+            
+            <div class="header-right">
+                <div class="header-actions">
+                    <button class="btn btn-sm btn-primary" onclick="quickAdd()">
+                        <i class="fas fa-plus"></i> Quick Add
+                    </button>
+                    <button class="btn btn-sm btn-secondary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    
+                    <div class="search-box">
+                        <input type="text" placeholder="Search dashboard...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+                
+                <div class="header-info">
+                    <span class="time">{{ now.strftime('%H:%M') }}</span>
+                    <span class="date">{{ now.strftime('%b %d, %Y') }}</span>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Stats Overview -->
+        <section class="stats-overview">
+            <div class="stats-grid">
+                <div class="stat-card stat-primary">
+                    <div class="stat-icon">
+                        <i class="fas fa-tractor"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.total_lands }}</h3>
+                        <p>Total Lands</p>
+                        <span class="stat-trend up">+12% this month</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card stat-success">
+                    <div class="stat-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.total_programs }}</h3>
+                        <p>Active Programs</p>
+                        <span class="stat-trend up">+5% this month</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card stat-warning">
+                    <div class="stat-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.total_inquiries }}</h3>
+                        <p>Total Inquiries</p>
+                        <span class="stat-trend up">+23% this month</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card stat-danger">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.new_inquiries }}</h3>
+                        <p>New Inquiries</p>
+                        <span class="stat-trend up">+8% today</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card stat-info">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.available_lands }}</h3>
+                        <p>Available Lands</p>
+                        <span class="stat-trend down">-3% this week</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card stat-purple">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ stats.active_programs }}</h3>
+                        <p>Active Programs</p>
+                        <span class="stat-trend up">+15% this month</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="chart-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-bar"></i> Land Activity</h3>
+                        <select class="chart-period">
+                            <option>Last 7 days</option>
+                            <option selected>Last 30 days</option>
+                            <option>Last 90 days</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="landActivityChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-pie"></i> Program Distribution</h3>
+                        <select class="chart-period">
+                            <option selected>By Type</option>
+                            <option>By Status</option>
+                            <option>By Region</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="programDistributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-row">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-line"></i> Inquiry Trends</h3>
+                        <select class="chart-period">
+                            <option>Daily</option>
+                            <option selected>Weekly</option>
+                            <option>Monthly</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="inquiryTrendsChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-map-marked-alt"></i> Geographic Distribution</h3>
+                        <select class="chart-period">
+                            <option selected>Lands</option>
+                            <option>Programs</option>
+                            <option>Inquiries</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="geoDistributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Recent Activity -->
+        <section class="activity-section">
+            <div class="activity-grid">
+                <!-- Recent Lands -->
+                <div class="activity-card">
+                    <div class="activity-header">
+                        <h3><i class="fas fa-tractor"></i> Recent Lands</h3>
+                        <a href="{{ url_for('admin_lands') }}" class="view-all">View All</a>
+                    </div>
+                    
+                    <div class="activity-list">
+                        {% for land in recent_lands %}
+                        <div class="activity-item">
+                            <div class="activity-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>{{ land.title }}</h4>
+                                <p>{{ land.location }}</p>
+                                <span class="activity-time">{{ land.created_at.strftime('%b %d, %H:%M') }}</span>
+                            </div>
+                            <div class="activity-actions">
+                                <button class="btn-icon" onclick="editLand('{{ land.id }}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-icon" onclick="viewLand('{{ land.id }}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Recent Inquiries -->
+                <div class="activity-card">
+                    <div class="activity-header">
+                        <h3><i class="fas fa-inbox"></i> Recent Inquiries</h3>
+                        <a href="#inquiries" class="view-all">View All</a>
+                    </div>
+                    
+                    <div class="activity-list">
+                        {% for inquiry in recent_inquiries %}
+                        <div class="activity-item">
+                            <div class="activity-icon status-{{ inquiry.status }}">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="activity-content">
+                                <h4>{{ inquiry.name }}</h4>
+                                <p>{{ inquiry.subject }}</p>
+                                <span class="activity-time">{{ inquiry.created_at.strftime('%b %d, %H:%M') }}</span>
+                            </div>
+                            <div class="activity-actions">
+                                <button class="btn-icon" onclick="replyInquiry('{{ inquiry.id }}')">
+                                    <i class="fas fa-reply"></i>
+                                </button>
+                                <button class="btn-icon" onclick="viewInquiry('{{ inquiry.id }}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- System Notifications -->
+                <div class="activity-card">
+                    <div class="activity-header">
+                        <h3><i class="fas fa-bell"></i> Notifications</h3>
+                        <button class="btn-icon" onclick="markAllRead()">
+                            <i class="fas fa-check-double"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="notification-list">
+                        <div class="notification-item unread">
+                            <div class="notification-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h4>Storage Warning</h4>
+                                <p>Upload storage is at 85% capacity</p>
+                                <span class="notification-time">2 hours ago</span>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h4>New User Registered</h4>
+                                <p>John Doe registered as a farmer</p>
+                                <span class="notification-time">5 hours ago</span>
+                            </div>
+                        </div>
+                        
+                        <div class="notification-item">
+                            <div class="notification-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="notification-content">
+                                <h4>Monthly Report Ready</h4>
+                                <p>January 2026 analytics report is available</p>
+                                <span class="notification-time">1 day ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Quick Actions -->
+        <section class="actions-section">
+            <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+            
+            <div class="actions-grid">
+                <button class="action-card" onclick="addNewLand()">
+                    <div class="action-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <h4>Add New Land</h4>
+                    <p>Create new agricultural land listing</p>
+                </button>
+                
+                <button class="action-card" onclick="createProgram()">
+                    <div class="action-icon">
+                        <i class="fas fa-project-diagram"></i>
+                    </div>
+                    <h4>Create Program</h4>
+                    <p>Launch new farming program</p>
+                </button>
+                
+                <button class="action-card" onclick="bulkUpload()">
+                    <div class="action-icon">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <h4>Bulk Upload</h4>
+                    <p>Upload multiple lands or users</p>
+                </button>
+                
+                <button class="action-card" onclick="generateReport()">
+                    <div class="action-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h4>Generate Report</h4>
+                    <p>Create custom analytics report</p>
+                </button>
+                
+                <button class="action-card" onclick="manageUsers()">
+                    <div class="action-icon">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <h4>Manage Users</h4>
+                    <p>Add or modify admin users</p>
+                </button>
+                
+                <button class="action-card" onclick="systemSettings()">
+                    <div class="action-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h4>System Settings</h4>
+                    <p>Configure platform settings</p>
+                </button>
+            </div>
+        </section>
+        
+        <!-- Performance Metrics -->
+        <section class="metrics-section">
+            <div class="metrics-card">
+                <div class="metrics-header">
+                    <h3><i class="fas fa-tachometer-alt"></i> Performance Metrics</h3>
+                    <div class="metrics-period">
+                        <span>Real-time</span>
+                        <span class="status-indicator online"></span>
+                    </div>
+                </div>
+                
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-label">Response Time</div>
+                        <div class="metric-value">125ms</div>
+                        <div class="metric-bar">
+                            <div class="bar-fill" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-label">Uptime</div>
+                        <div class="metric-value">99.8%</div>
+                        <div class="metric-bar">
+                            <div class="bar-fill" style="width: 99%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-label">Active Users</div>
+                        <div class="metric-value">247</div>
+                        <div class="metric-bar">
+                            <div class="bar-fill" style="width: 65%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric">
+                        <div class="metric-label">Database Load</div>
+                        <div class="metric-value">42%</div>
+                        <div class="metric-bar">
+                            <div class="bar-fill" style="width: 42%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Quick Add Modal -->
+<div class="modal" id="quickAddModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Quick Add</h3>
+            <button class="modal-close" onclick="closeQuickAdd()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="add-options">
+                <button class="add-option" onclick="quickAddLand()">
+                    <i class="fas fa-tractor"></i>
+                    <span>Add Land</span>
+                </button>
+                <button class="add-option" onclick="quickAddProgram()">
+                    <i class="fas fa-project-diagram"></i>
+                    <span>Add Program</span>
+                </button>
+                <button class="add-option" onclick="quickAddUser()">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Add User</span>
+                </button>
+                <button class="add-option" onclick="quickAddFAQ()">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Add FAQ</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize Charts
+        initializeCharts();
+        
+        // Initialize real-time updates
+        initializeRealtime();
+        
+        // Dashboard functions
+        window.refreshDashboard = function() {
+            location.reload();
+        };
+        
+        window.quickAdd = function() {
+            document.getElementById('quickAddModal').style.display = 'block';
+        };
+        
+        window.closeQuickAdd = function() {
+            document.getElementById('quickAddModal').style.display = 'none';
+        };
+        
+        window.quickAddLand = function() {
+            window.location.href = '/admin/lands?action=create';
+        };
+        
+        window.quickAddProgram = function() {
+            window.location.href = '/admin/programs?action=create';
+        };
+        
+        window.quickAddUser = function() {
+            alert('Add user form would open here');
+        };
+        
+        window.quickAddFAQ = function() {
+            alert('Add FAQ form would open here');
+        };
+        
+        window.exportData = function() {
+            alert('Exporting dashboard data...');
+        };
+        
+        // Activity functions
+        window.editLand = function(landId) {
+            window.location.href = `/admin/lands/${landId}/edit`;
+        };
+        
+        window.viewLand = function(landId) {
+            window.open(`/lands/${landId}`, '_blank');
+        };
+        
+        window.replyInquiry = function(inquiryId) {
+            alert(`Replying to inquiry ${inquiryId}`);
+        };
+        
+        window.viewInquiry = function(inquiryId) {
+            alert(`Viewing inquiry ${inquiryId}`);
+        };
+        
+        window.markAllRead = function() {
+            document.querySelectorAll('.notification-item.unread').forEach(item => {
+                item.classList.remove('unread');
+            });
+        };
+        
+        // Quick action functions
+        window.addNewLand = function() {
+            window.location.href = '/admin/lands?action=create';
+        };
+        
+        window.createProgram = function() {
+            window.location.href = '/admin/programs?action=create';
+        };
+        
+        window.bulkUpload = function() {
+            alert('Bulk upload modal would open');
+        };
+        
+        window.generateReport = function() {
+            alert('Report generation would start');
+        };
+        
+        window.manageUsers = function() {
+            alert('User management would open');
+        };
+        
+        window.systemSettings = function() {
+            alert('System settings would open');
+        };
+        
+        // Initialize charts
+        function initializeCharts() {
+            // Land Activity Chart
+            const landCtx = document.getElementById('landActivityChart').getContext('2d');
+            new Chart(landCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Lands Added',
+                        data: [12, 19, 15, 25, 22, 30, 28],
+                        borderColor: '#00ff9d',
+                        backgroundColor: 'rgba(0, 255, 157, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Lands Sold',
+                        data: [5, 8, 12, 15, 18, 20, 22],
+                        borderColor: '#0066ff',
+                        backgroundColor: 'rgba(0, 102, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+            
+            // Program Distribution Chart
+            const programCtx = document.getElementById('programDistributionChart').getContext('2d');
+            new Chart(programCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Training', 'Funding', 'Technology', 'Sustainability'],
+                    datasets: [{
+                        data: [35, 25, 20, 20],
+                        backgroundColor: [
+                            '#00ff9d',
+                            '#0066ff',
+                            '#ffaa00',
+                            '#ff3366'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        }
+                    }
+                }
+            });
+            
+            // Inquiry Trends Chart
+            const inquiryCtx = document.getElementById('inquiryTrendsChart').getContext('2d');
+            new Chart(inquiryCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Inquiries',
+                        data: [45, 52, 38, 65, 72, 48, 35],
+                        backgroundColor: '#1affb3',
+                        borderColor: '#00ccb4',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Real-time updates
+        function initializeRealtime() {
+            // Simulate real-time updates
+            setInterval(() => {
+                // Update stats randomly
+                const stats = document.querySelectorAll('.stat-card h3');
+                stats.forEach(stat => {
+                    const current = parseInt(stat.textContent);
+                    const change = Math.floor(Math.random() * 5) - 2; // -2 to +2
+                    const newValue = Math.max(0, current + change);
+                    stat.textContent = newValue;
+                    
+                    // Update trend
+                    const trend = stat.parentNode.querySelector('.stat-trend');
+                    if (change > 0) {
+                        trend.textContent = `+${change}% today`;
+                        trend.className = 'stat-trend up';
+                    } else if (change < 0) {
+                        trend.textContent = `${change}% today`;
+                        trend.className = 'stat-trend down';
+                    } else {
+                        trend.textContent = 'No change today';
+                        trend.className = 'stat-trend';
+                    }
+                });
+            }, 30000); // Update every 30 seconds
+        }
+        
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('quickAddModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+        
+        // Search functionality
+        const searchInput = document.querySelector('.search-box input');
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                alert(`Searching for: ${this.value}`);
+            }
+        });
+        
+        // Period selectors
+        document.querySelectorAll('.chart-period').forEach(select => {
+            select.addEventListener('change', function() {
+                alert(`Chart period changed to: ${this.value}`);
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,603 @@
+{% extends "base.html" %}
+
+{% block title %}Agricultural Lands - Find Your Perfect Farm{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/nouislider@15.5.0/dist/nouislider.min.css">
+<script src="https://unpkg.com/nouislider@15.5.0/dist/nouislider.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- SECTION 1: HERO BANNER -->
+<section class="hero lands-hero">
+    <div class="hero-content">
+        <h1>Discover Your Agricultural <span class="highlight">Paradise</span></h1>
+        <p class="lead">Browse our curated selection of prime farming lands, each equipped for modern agricultural success. Filter by location, size, price, and features.</p>
+        <div class="hero-buttons">
+            <a href="#filter" class="btn btn-primary">
+                <i class="fas fa-filter"></i> Filter Lands
+            </a>
+            <a href="{{ url_for('contact') }}" class="btn btn-secondary">
+                <i class="fas fa-question"></i> Need Help?
+            </a>
+        </div>
+    </div>
+    
+    <div class="hero-scroll">
+        <a href="#filter" class="scroll-down">
+            <i class="fas fa-chevron-down"></i>
+        </a>
+    </div>
+</section>
+
+<!-- SECTION 2: ADVANCED FILTER SYSTEM -->
+<section id="filter" class="section filter-section">
+    <div class="container">
+        <div class="section-header">
+            <h2><i class="fas fa-sliders-h"></i> Advanced Land Finder</h2>
+            <p class="section-subtitle">Refine your search with precision filters</p>
+        </div>
+        
+        <form id="landFilterForm" class="filter-form" method="GET" action="{{ url_for('lands') }}">
+            <div class="filter-grid">
+                <!-- Location Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-map-marker-alt"></i> Location
+                    </label>
+                    <select name="location" class="filter-input" onchange="this.form.submit()">
+                        <option value="">All Locations</option>
+                        {% for location in locations %}
+                        <option value="{{ location }}" {% if filters.location == location %}selected{% endif %}>
+                            {{ location }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Size Range -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-arrows-alt"></i> Size (acres)
+                    </label>
+                    <div class="range-inputs">
+                        <input type="number" name="size_min" class="filter-input" placeholder="Min" 
+                               value="{{ filters.get('size_min', 0) }}" min="0" max="10000" step="0.5">
+                        <span class="range-separator">to</span>
+                        <input type="number" name="size_max" class="filter-input" placeholder="Max" 
+                               value="{{ filters.get('size_max', 10000) }}" min="0" max="10000" step="0.5">
+                    </div>
+                    <div id="sizeSlider" class="range-slider"></div>
+                </div>
+                
+                <!-- Price Range -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-tag"></i> Price Range
+                    </label>
+                    <div class="range-inputs">
+                        <input type="number" name="price_min" class="filter-input" placeholder="Min $" 
+                               value="{{ filters.get('price_min', 0) }}" min="0" max="10000000" step="1000">
+                        <span class="range-separator">to</span>
+                        <input type="number" name="price_max" class="filter-input" placeholder="Max $" 
+                               value="{{ filters.get('price_max', 10000000) }}" min="0" max="10000000" step="1000">
+                    </div>
+                    <div id="priceSlider" class="range-slider"></div>
+                </div>
+                
+                <!-- Features -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-cogs"></i> Features
+                    </label>
+                    <div class="filter-checkboxes">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="irrigation" value="1" 
+                                   {% if filters.get('irrigation') %}checked{% endif %}>
+                            <span class="checkbox-custom"></span>
+                            <span>Irrigation</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="electricity" value="1"
+                                   {% if filters.get('electricity') %}checked{% endif %}>
+                            <span class="checkbox-custom"></span>
+                            <span>Electricity</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="road_access" value="1"
+                                   {% if filters.get('road_access') %}checked{% endif %}>
+                            <span class="checkbox-custom"></span>
+                            <span>Road Access</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Sorting -->
+                <div class="filter-group">
+                    <label class="filter-label">
+                        <i class="fas fa-sort-amount-down"></i> Sort By
+                    </label>
+                    <select name="sort" class="filter-input" onchange="this.form.submit()">
+                        <option value="newest" {% if filters.get('sort') == 'newest' %}selected{% endif %}>Newest First</option>
+                        <option value="price_low" {% if filters.get('sort') == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_high" {% if filters.get('sort') == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="size_large" {% if filters.get('sort') == 'size_large' %}selected{% endif %}>Largest First</option>
+                        <option value="featured" {% if filters.get('sort') == 'featured' %}selected{% endif %}>Featured Lands</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Apply Filters
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="resetFilters()">
+                    <i class="fas fa-redo"></i> Reset All
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- SECTION 3: MAP VIEW TOGGLE -->
+<section class="section section-light">
+    <div class="container">
+        <div class="view-toggle">
+            <button class="view-btn active" data-view="grid">
+                <i class="fas fa-th"></i> Grid View
+            </button>
+            <button class="view-btn" data-view="list">
+                <i class="fas fa-list"></i> List View
+            </button>
+            <button class="view-btn" data-view="map">
+                <i class="fas fa-map"></i> Map View
+            </button>
+        </div>
+        
+        <div id="mapView" class="map-container" style="display: none;">
+            <div class="map-placeholder">
+                <i class="fas fa-map-marked-alt"></i>
+                <h3>Interactive Map View</h3>
+                <p>Land locations displayed on an interactive map</p>
+                <div class="map-controls">
+                    <button class="btn btn-sm btn-primary">
+                        <i class="fas fa-plus"></i> Zoom In
+                    </button>
+                    <button class="btn btn-sm btn-secondary">
+                        <i class="fas fa-search-location"></i> Find My Location
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 4: LANDS GRID VIEW -->
+<section class="section lands-section">
+    <div class="container">
+        <div class="results-header">
+            <h3>
+                <i class="fas fa-seedling"></i>
+                Available Lands
+                <span class="results-count">({{ lands.total }} results)</span>
+            </h3>
+            
+            <div class="results-actions">
+                <div class="pagination-info">
+                    Showing {{ ((lands.page - 1) * lands.per_page) + 1 }} - 
+                    {{ min(lands.page * lands.per_page, lands.total) }} of {{ lands.total }}
+                </div>
+            </div>
+        </div>
+        
+        {% if lands.items %}
+        <div id="gridView" class="grid grid-3">
+            {% for land in lands.items %}
+            <div class="card land-card animate-up">
+                <div class="card-badge">
+                    {% if land.is_featured %}
+                    <span class="badge-featured">FEATURED</span>
+                    {% endif %}
+                    {% if land.irrigation %}
+                    <span class="badge-irrigation">IRRIGATION</span>
+                    {% endif %}
+                </div>
+                
+                <div class="card-image">
+                    <img src="{{ url_for('static', filename='images/farm' ~ (loop.index % 3 + 1) ~ '.jpg') }}" 
+                         alt="{{ land.title }}" class="card-img">
+                    <div class="card-overlay">
+                        <button class="btn-icon" onclick="quickView('{{ land.id }}')" aria-label="Quick View">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="btn-icon" onclick="addToCompare('{{ land.id }}')" aria-label="Add to Compare">
+                            <i class="fas fa-balance-scale"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card-content">
+                    <h3 class="card-title">{{ land.title }}</h3>
+                    <div class="card-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        {{ land.location }}
+                    </div>
+                    
+                    <div class="card-features">
+                        <div class="feature">
+                            <i class="fas fa-arrows-alt"></i>
+                            <span>{{ land.size }} acres</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-tint"></i>
+                            <span>{{ land.water_source or 'Well Water' }}</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-mountain"></i>
+                            <span>{{ land.soil_type or 'Loamy Soil' }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-price">
+                        <span class="price-amount">${{ "{:,.0f}".format(land.price) }}</span>
+                        <span class="price-unit">total</span>
+                    </div>
+                    
+                    <p class="card-description">{{ land.description[:100] }}...</p>
+                    
+                    <div class="card-actions">
+                        <a href="{{ url_for('land_detail', slug=land.slug) }}" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                        <button class="btn btn-secondary" onclick="scheduleTour('{{ land.id }}')">
+                            <i class="fas fa-calendar"></i> Schedule Tour
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- LIST VIEW (Hidden by default) -->
+        <div id="listView" class="list-view" style="display: none;">
+            {% for land in lands.items %}
+            <div class="list-item animate-up">
+                <div class="list-image">
+                    <img src="{{ url_for('static', filename='images/farm' ~ (loop.index % 3 + 1) ~ '.jpg') }}" 
+                         alt="{{ land.title }}">
+                </div>
+                <div class="list-content">
+                    <h3>{{ land.title }}</h3>
+                    <div class="list-meta">
+                        <span><i class="fas fa-map-marker-alt"></i> {{ land.location }}</span>
+                        <span><i class="fas fa-arrows-alt"></i> {{ land.size }} acres</span>
+                        <span><i class="fas fa-tag"></i> ${{ "{:,.0f}".format(land.price) }}</span>
+                    </div>
+                    <p>{{ land.description[:200] }}...</p>
+                    <div class="list-actions">
+                        <a href="{{ url_for('land_detail', slug=land.slug) }}" class="btn btn-sm btn-primary">
+                            Details
+                        </a>
+                        <button class="btn btn-sm btn-secondary" onclick="contactOwner('{{ land.id }}')">
+                            Contact
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% else %}
+        <div class="no-results animate-up">
+            <div class="no-results-icon">
+                <i class="fas fa-search"></i>
+            </div>
+            <h3>No Lands Found</h3>
+            <p>Try adjusting your filters or browse our featured lands</p>
+            <a href="{{ url_for('lands') }}" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Reset Filters
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- SECTION 5: PAGINATION -->
+{% if lands.pages > 1 %}
+<section class="section pagination-section">
+    <div class="container">
+        <div class="pagination">
+            {% if lands.has_prev %}
+            <a href="{{ url_for('lands', page=lands.prev_num, **filters) }}" class="page-link">
+                <i class="fas fa-chevron-left"></i> Previous
+            </a>
+            {% endif %}
+            
+            {% for page_num in lands.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == lands.page %}
+                    <span class="page-link active">{{ page_num }}</span>
+                    {% else %}
+                    <a href="{{ url_for('lands', page=page_num, **filters) }}" class="page-link">
+                        {{ page_num }}
+                    </a>
+                    {% endif %}
+                {% else %}
+                    <span class="page-link disabled">...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if lands.has_next %}
+            <a href="{{ url_for('lands', page=lands.next_num, **filters) }}" class="page-link">
+                Next <i class="fas fa-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- SECTION 6: COMPARE TOOL -->
+<section class="section section-light compare-section">
+    <div class="container">
+        <div class="section-header">
+            <h2><i class="fas fa-balance-scale"></i> Land Comparison Tool</h2>
+            <p class="section-subtitle">Compare up to 3 lands side by side</p>
+        </div>
+        
+        <div class="compare-container">
+            <div class="compare-slots">
+                <div class="compare-slot empty" id="slot1">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Land to Compare</span>
+                </div>
+                <div class="compare-slot empty" id="slot2">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Land to Compare</span>
+                </div>
+                <div class="compare-slot empty" id="slot3">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Land to Compare</span>
+                </div>
+            </div>
+            
+            <div class="compare-actions">
+                <button class="btn btn-primary" id="compareBtn" disabled>
+                    <i class="fas fa-chart-bar"></i> Compare Selected (0)
+                </button>
+                <button class="btn btn-secondary" id="clearCompare">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 7: EXPERT GUIDANCE -->
+<section class="section expert-section">
+    <div class="container">
+        <div class="expert-content">
+            <div class="expert-text">
+                <h2>Need Expert Guidance?</h2>
+                <p>Our agricultural specialists can help you find the perfect land for your farming goals.</p>
+                <ul class="expert-features">
+                    <li><i class="fas fa-check"></i> Free Land Evaluation</li>
+                    <li><i class="fas fa-check"></i> Soil Testing Analysis</li>
+                    <li><i class="fas fa-check"></i> Business Planning</li>
+                    <li><i class="fas fa-check"></i> Financing Assistance</li>
+                </ul>
+                <a href="{{ url_for('contact') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-user-tie"></i> Consult an Expert
+                </a>
+            </div>
+            
+            <div class="expert-image">
+                <div class="expert-card">
+                    <img src="https://via.placeholder.com/300x400" alt="Agricultural Expert">
+                    <div class="expert-info">
+                        <h4>Dr. Sarah Mitchell</h4>
+                        <p>Agricultural Specialist</p>
+                        <span>15+ years experience</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize range sliders
+        const sizeSlider = document.getElementById('sizeSlider');
+        const priceSlider = document.getElementById('priceSlider');
+        
+        if (sizeSlider) {
+            noUiSlider.create(sizeSlider, {
+                start: [{{ filters.get('size_min', 0) }}, {{ filters.get('size_max', 10000) }}],
+                connect: true,
+                range: {
+                    'min': 0,
+                    'max': 10000
+                },
+                step: 0.5
+            });
+            
+            sizeSlider.noUiSlider.on('update', function(values) {
+                const [min, max] = values.map(v => Math.round(v * 10) / 10);
+                document.querySelector('input[name="size_min"]').value = min;
+                document.querySelector('input[name="size_max"]').value = max;
+            });
+        }
+        
+        if (priceSlider) {
+            noUiSlider.create(priceSlider, {
+                start: [{{ filters.get('price_min', 0) }}, {{ filters.get('price_max', 10000000) }}],
+                connect: true,
+                range: {
+                    'min': 0,
+                    'max': 10000000
+                },
+                step: 1000
+            });
+            
+            priceSlider.noUiSlider.on('update', function(values) {
+                const [min, max] = values.map(v => Math.round(v));
+                document.querySelector('input[name="price_min"]').value = min;
+                document.querySelector('input[name="price_max"]').value = max;
+            });
+        }
+        
+        // View toggle functionality
+        const viewBtns = document.querySelectorAll('.view-btn');
+        const gridView = document.getElementById('gridView');
+        const listView = document.getElementById('listView');
+        const mapView = document.getElementById('mapView');
+        
+        viewBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                viewBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const view = this.getAttribute('data-view');
+                
+                // Hide all views
+                gridView.style.display = 'none';
+                listView.style.display = 'none';
+                mapView.style.display = 'none';
+                
+                // Show selected view
+                if (view === 'grid') {
+                    gridView.style.display = 'grid';
+                } else if (view === 'list') {
+                    listView.style.display = 'block';
+                } else if (view === 'map') {
+                    mapView.style.display = 'block';
+                    initMapView();
+                }
+            });
+        });
+        
+        // Comparison tool
+        const compareSlots = document.querySelectorAll('.compare-slot');
+        const compareBtn = document.getElementById('compareBtn');
+        const clearCompareBtn = document.getElementById('clearCompare');
+        let comparedLands = [];
+        
+        function updateCompareUI() {
+            const count = comparedLands.length;
+            compareBtn.textContent = `Compare Selected (${count})`;
+            compareBtn.disabled = count < 2;
+            
+            // Update slots
+            compareSlots.forEach((slot, index) => {
+                if (index < comparedLands.length) {
+                    const land = comparedLands[index];
+                    slot.innerHTML = `
+                        <img src="${land.image}" alt="${land.title}">
+                        <div class="slot-content">
+                            <h4>${land.title}</h4>
+                            <span>${land.location}</span>
+                            <button class="slot-remove" data-index="${index}">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                    slot.classList.remove('empty');
+                } else {
+                    slot.innerHTML = `
+                        <i class="fas fa-plus"></i>
+                        <span>Add Land to Compare</span>
+                    `;
+                    slot.classList.add('empty');
+                }
+            });
+        }
+        
+        // Add land to compare
+        window.addToCompare = function(landId) {
+            // In a real app, this would fetch land data from the server
+            const land = {
+                id: landId,
+                title: `Land ${landId}`,
+                location: 'Sample Location',
+                image: 'https://via.placeholder.com/100'
+            };
+            
+            if (comparedLands.length < 3 && !comparedLands.some(l => l.id === landId)) {
+                comparedLands.push(land);
+                updateCompareUI();
+                
+                // Show notification
+                showNotification(`Added to comparison tool`);
+            }
+        };
+        
+        // Remove from compare
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.slot-remove')) {
+                const index = parseInt(e.target.closest('.slot-remove').getAttribute('data-index'));
+                comparedLands.splice(index, 1);
+                updateCompareUI();
+            }
+        });
+        
+        // Clear all
+        clearCompareBtn.addEventListener('click', function() {
+            comparedLands = [];
+            updateCompareUI();
+        });
+        
+        // Quick view modal
+        window.quickView = function(landId) {
+            // In a real app, this would fetch land details and show a modal
+            alert(`Quick view for land ${landId} would show here`);
+        };
+        
+        // Schedule tour
+        window.scheduleTour = function(landId) {
+            window.location.href = `/contact?land=${landId}&type=tour`;
+        };
+        
+        // Contact owner
+        window.contactOwner = function(landId) {
+            window.location.href = `/contact?land=${landId}`;
+        };
+        
+        // Reset filters
+        window.resetFilters = function() {
+            document.getElementById('landFilterForm').reset();
+            if (sizeSlider && sizeSlider.noUiSlider) {
+                sizeSlider.noUiSlider.set([0, 10000]);
+            }
+            if (priceSlider && priceSlider.noUiSlider) {
+                priceSlider.noUiSlider.set([0, 10000000]);
+            }
+            document.getElementById('landFilterForm').submit();
+        };
+        
+        // Map view initialization
+        function initMapView() {
+            console.log('Map view initialized');
+            // In a real app, this would initialize a map with land locations
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification animate-up';
+            notification.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('fade-out');
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+    });
+</script>
+{% endblock %}

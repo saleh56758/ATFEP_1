@@ -1,0 +1,1045 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us - Get Agricultural Support{% endblock %}
+
+{% block content %}
+<!-- SECTION 1: CONTACT HERO -->
+<section class="hero contact-hero">
+    <div class="hero-content">
+        <h1>Let's Grow <span class="highlight">Together</span></h1>
+        <p class="lead">Our agricultural experts are ready to help you succeed. Get personalized advice, program information, or land recommendations.</p>
+        
+        <div class="contact-stats">
+            <div class="stat">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <span class="stat-number">24/7</span>
+                    <span class="stat-label">Support Available</span>
+                </div>
+            </div>
+            
+            <div class="stat">
+                <i class="fas fa-user-tie"></i>
+                <div>
+                    <span class="stat-number">50+</span>
+                    <span class="stat-label">Experts Online</span>
+                </div>
+            </div>
+            
+            <div class="stat">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <span class="stat-number">98%</span>
+                    <span class="stat-label">Satisfaction Rate</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 2: MULTI-STEP CONTACT FORM -->
+<section class="section form-section">
+    <div class="container">
+        <div class="section-header animate-left">
+            <h2><i class="fas fa-comments"></i> Get in Touch</h2>
+            <p class="section-subtitle">Tell us about your farming goals and we'll match you with the right solutions</p>
+        </div>
+        
+        <div class="contact-form-container">
+            <div class="form-stepper">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Your Needs</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Details</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-label">Review</div>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-number">4</div>
+                    <div class="step-label">Submit</div>
+                </div>
+            </div>
+            
+            <form id="contactForm" method="POST" action="{{ url_for('contact') }}">
+                {{ form.hidden_tag() if form }}
+                
+                <!-- Step 1: Contact Type -->
+                <div class="form-step active" id="step1">
+                    <h3>What can we help you with?</h3>
+                    
+                    <div class="contact-options">
+                        <label class="contact-option">
+                            <input type="radio" name="contact_type" value="land" required>
+                            <div class="option-content">
+                                <div class="option-icon">
+                                    <i class="fas fa-tractor"></i>
+                                </div>
+                                <div class="option-text">
+                                    <h4>Land Inquiry</h4>
+                                    <p>Find available lands, schedule tours, or ask about properties</p>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <label class="contact-option">
+                            <input type="radio" name="contact_type" value="program">
+                            <div class="option-content">
+                                <div class="option-icon">
+                                    <i class="fas fa-project-diagram"></i>
+                                </div>
+                                <div class="option-text">
+                                    <h4>Program Support</h4>
+                                    <p>Learn about farming programs, funding, or training</p>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <label class="contact-option">
+                            <input type="radio" name="contact_type" value="technical">
+                            <div class="option-content">
+                                <div class="option-icon">
+                                    <i class="fas fa-microchip"></i>
+                                </div>
+                                <div class="option-text">
+                                    <h4>Technical Support</h4>
+                                    <p>Get help with farming technology or equipment</p>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <label class="contact-option">
+                            <input type="radio" name="contact_type" value="partnership">
+                            <div class="option-content">
+                                <div class="option-icon">
+                                    <i class="fas fa-handshake"></i>
+                                </div>
+                                <div class="option-text">
+                                    <h4>Partnership</h4>
+                                    <p>Discuss collaborations or business opportunities</p>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <label class="contact-option">
+                            <input type="radio" name="contact_type" value="other">
+                            <div class="option-content">
+                                <div class="option-icon">
+                                    <i class="fas fa-question-circle"></i>
+                                </div>
+                                <div class="option-text">
+                                    <h4>Other Inquiry</h4>
+                                    <p>General questions or other support needs</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-primary next-step" data-next="2">
+                            Continue <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Personal Details -->
+                <div class="form-step" id="step2">
+                    <h3>Tell us about yourself</h3>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input type="text" id="name" name="name" required 
+                                   placeholder="John Smith">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" id="email" name="email" required 
+                                   placeholder="john@example.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" 
+                                   placeholder="(555) 123-4567">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" name="location" 
+                                   placeholder="City, State">
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label for="farm_size">Farm Size (acres)</label>
+                            <div class="range-input">
+                                <input type="range" id="farm_size" name="farm_size" 
+                                       min="0" max="1000" value="0" step="1">
+                                <span id="farmSizeValue">0 acres</span>
+                            </div>
+                            <div class="range-labels">
+                                <span>No farm</span>
+                                <span>Small (1-50)</span>
+                                <span>Medium (51-200)</span>
+                                <span>Large (201-1000)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="experience">Farming Experience</label>
+                            <select id="experience" name="experience">
+                                <option value="">Select experience level</option>
+                                <option value="none">No experience</option>
+                                <option value="beginner">Beginner (1-3 years)</option>
+                                <option value="intermediate">Intermediate (4-10 years)</option>
+                                <option value="expert">Expert (10+ years)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline prev-step" data-prev="1">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-primary next-step" data-next="3">
+                            Continue <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Message Details -->
+                <div class="form-step" id="step3">
+                    <h3>How can we help?</h3>
+                    
+                    <div class="form-group">
+                        <label for="subject">Subject *</label>
+                        <input type="text" id="subject" name="subject" required 
+                               placeholder="Brief description of your inquiry">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Message *</label>
+                        <textarea id="message" name="message" rows="6" required
+                                  placeholder="Tell us about your farming goals, challenges, or specific needs..."></textarea>
+                        <div class="char-count">
+                            <span id="charCount">0</span> / 2000 characters
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="urgency">Urgency Level</label>
+                        <select id="urgency" name="urgency">
+                            <option value="low">Low - General inquiry</option>
+                            <option value="normal" selected>Normal - Planning phase</option>
+                            <option value="high">High - Need immediate assistance</option>
+                            <option value="urgent">Urgent - Critical issue</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="subscribe" checked>
+                            <span class="checkbox-custom"></span>
+                            <span>Subscribe to farming tips and program updates</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline prev-step" data-prev="2">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn btn-primary next-step" data-next="4">
+                            Review & Submit <i class="fas fa-check-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 4: Review & Submit -->
+                <div class="form-step" id="step4">
+                    <h3>Review Your Information</h3>
+                    
+                    <div class="review-summary">
+                        <div class="review-section">
+                            <h4>Contact Information</h4>
+                            <div class="review-item">
+                                <span>Name:</span>
+                                <span id="reviewName">-</span>
+                            </div>
+                            <div class="review-item">
+                                <span>Email:</span>
+                                <span id="reviewEmail">-</span>
+                            </div>
+                            <div class="review-item">
+                                <span>Phone:</span>
+                                <span id="reviewPhone">-</span>
+                            </div>
+                        </div>
+                        
+                        <div class="review-section">
+                            <h4>Farming Profile</h4>
+                            <div class="review-item">
+                                <span>Farm Size:</span>
+                                <span id="reviewFarmSize">-</span>
+                            </div>
+                            <div class="review-item">
+                                <span>Experience:</span>
+                                <span id="reviewExperience">-</span>
+                            </div>
+                            <div class="review-item">
+                                <span>Location:</span>
+                                <span id="reviewLocation">-</span>
+                            </div>
+                        </div>
+                        
+                        <div class="review-section">
+                            <h4>Inquiry Details</h4>
+                            <div class="review-item">
+                                <span>Type:</span>
+                                <span id="reviewType">-</span>
+                            </div>
+                            <div class="review-item">
+                                <span>Subject:</span>
+                                <span id="reviewSubject">-</span>
+                            </div>
+                            <div class="review-item">
+                                <span>Urgency:</span>
+                                <span id="reviewUrgency">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline prev-step" data-prev="3">
+                            <i class="fas fa-edit"></i> Edit Details
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Submit Inquiry
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 3: OFFICE LOCATIONS -->
+<section class="section section-light locations-section">
+    <div class="container">
+        <div class="section-header animate-right">
+            <h2><i class="fas fa-map-marked-alt"></i> Our Offices</h2>
+            <p class="section-subtitle">Visit us or connect with regional specialists</p>
+        </div>
+        
+        <div class="locations-grid">
+            <div class="location-card animate-up">
+                <div class="location-header">
+                    <h3><i class="fas fa-building"></i> Headquarters</h3>
+                    <span class="location-badge main">Main Office</span>
+                </div>
+                
+                <div class="location-content">
+                    <div class="location-address">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>ATFEP Central Office</strong>
+                            <p>123 AgriTech Plaza, Farming District</p>
+                            <p>Sacramento, CA 95814</p>
+                        </div>
+                    </div>
+                    
+                    <div class="location-info">
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(555) 123-ATFEP</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>hq@atfep.org</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Mon-Fri: 8AM-6PM PST</span>
+                        </div>
+                    </div>
+                    
+                    <div class="location-actions">
+                        <button class="btn btn-sm btn-primary" onclick="getDirections('hq')">
+                            <i class="fas fa-directions"></i> Get Directions
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="callOffice('hq')">
+                            <i class="fas fa-phone"></i> Call Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="location-card animate-up" style="animation-delay: 0.1s">
+                <div class="location-header">
+                    <h3><i class="fas fa-tractor"></i> Midwest Regional</h3>
+                    <span class="location-badge">Farm Support</span>
+                </div>
+                
+                <div class="location-content">
+                    <div class="location-address">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>ATFEP Midwest Center</strong>
+                            <p>456 Farmland Avenue</p>
+                            <p>Des Moines, IA 50309</p>
+                        </div>
+                    </div>
+                    
+                    <div class="location-info">
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(515) 555-ATFEP</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>midwest@atfep.org</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Mon-Fri: 9AM-5PM CST</span>
+                        </div>
+                    </div>
+                    
+                    <div class="location-actions">
+                        <button class="btn btn-sm btn-primary" onclick="getDirections('midwest')">
+                            <i class="fas fa-directions"></i> Get Directions
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="callOffice('midwest')">
+                            <i class="fas fa-phone"></i> Call Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="location-card animate-up" style="animation-delay: 0.2s">
+                <div class="location-header">
+                    <h3><i class="fas fa-seedling"></i> Research Center</h3>
+                    <span class="location-badge research">R&D</span>
+                </div>
+                
+                <div class="location-content">
+                    <div class="location-address">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <strong>ATFEP Innovation Lab</strong>
+                            <p>789 Tech Farm Road</p>
+                            <p>Raleigh, NC 27606</p>
+                        </div>
+                    </div>
+                    
+                    <div class="location-info">
+                        <div class="info-item">
+                            <i class="fas fa-phone"></i>
+                            <span>(919) 555-ATFEP</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>research@atfep.org</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <span>Mon-Thu: 8AM-4PM EST</span>
+                        </div>
+                    </div>
+                    
+                    <div class="location-actions">
+                        <button class="btn btn-sm btn-primary" onclick="getDirections('research')">
+                            <i class="fas fa-directions"></i> Get Directions
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="callOffice('research')">
+                            <i class="fas fa-phone"></i> Call Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="location-map animate-up">
+            <div class="map-placeholder">
+                <i class="fas fa-map"></i>
+                <h4>Interactive Office Map</h4>
+                <p>View all our locations and find the nearest office</p>
+                <button class="btn btn-primary" onclick="openOfficeMap()">
+                    <i class="fas fa-map-marked-alt"></i> Open Interactive Map
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 4: TEAM PROFILES -->
+<section class="section team-section">
+    <div class="container">
+        <div class="section-header animate-left">
+            <h2><i class="fas fa-user-tie"></i> Meet Our Experts</h2>
+            <p class="section-subtitle">Connect with agricultural specialists ready to help</p>
+        </div>
+        
+        <div class="team-grid">
+            <div class="team-card animate-up">
+                <div class="team-image">
+                    <img src="https://via.placeholder.com/300x300" alt="Sarah Mitchell">
+                    <div class="team-status online"></div>
+                </div>
+                
+                <div class="team-content">
+                    <h3>Dr. Sarah Mitchell</h3>
+                    <p class="team-role">Agricultural Technology Director</p>
+                    <p class="team-bio">15+ years in precision farming and smart agriculture solutions.</p>
+                    
+                    <div class="team-specialties">
+                        <span class="specialty">IoT Systems</span>
+                        <span class="specialty">Drones</span>
+                        <span class="specialty">Automation</span>
+                    </div>
+                    
+                    <div class="team-contact">
+                        <button class="btn btn-sm btn-primary" onclick="contactExpert('sarah')">
+                            <i class="fas fa-comment"></i> Message
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="scheduleCall('sarah')">
+                            <i class="fas fa-phone"></i> Schedule Call
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="team-card animate-up" style="animation-delay: 0.1s">
+                <div class="team-image">
+                    <img src="https://via.placeholder.com/300x300" alt="James Wilson">
+                    <div class="team-status online"></div>
+                </div>
+                
+                <div class="team-content">
+                    <h3>James Wilson</h3>
+                    <p class="team-role">Land Acquisition Specialist</p>
+                    <p class="team-bio">Expert in agricultural real estate and land evaluation.</p>
+                    
+                    <div class="team-specialties">
+                        <span class="specialty">Land Evaluation</span>
+                        <span class="specialty">Financing</span>
+                        <span class="specialty">Legal</span>
+                    </div>
+                    
+                    <div class="team-contact">
+                        <button class="btn btn-sm btn-primary" onclick="contactExpert('james')">
+                            <i class="fas fa-comment"></i> Message
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="scheduleCall('james')">
+                            <i class="fas fa-phone"></i> Schedule Call
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="team-card animate-up" style="animation-delay: 0.2s">
+                <div class="team-image">
+                    <img src="https://via.placeholder.com/300x300" alt="Maria Rodriguez">
+                    <div class="team-status away"></div>
+                </div>
+                
+                <div class="team-content">
+                    <h3>Maria Rodriguez</h3>
+                    <p class="team-role">Program Coordinator</p>
+                    <p class="team-bio">Helps farmers access funding and training programs.</p>
+                    
+                    <div class="team-specialties">
+                        <span class="specialty">Grants</span>
+                        <span class="specialty">Training</span>
+                        <span class="specialty">Compliance</span>
+                    </div>
+                    
+                    <div class="team-contact">
+                        <button class="btn btn-sm btn-primary" onclick="contactExpert('maria')">
+                            <i class="fas fa-comment"></i> Message
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="scheduleCall('maria')">
+                            <i class="fas fa-phone"></i> Schedule Call
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 5: RESPONSE TRACKER -->
+<section class="section section-dark tracker-section">
+    <div class="container">
+        <div class="tracker-content animate-right">
+            <h2><i class="fas fa-bolt"></i> Fast Response Guarantee</h2>
+            <p>We're committed to responding to your inquiries quickly and effectively.</p>
+            
+            <div class="tracker-stats">
+                <div class="tracker-stat">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">Minutes Average Response</div>
+                </div>
+                
+                <div class="tracker-stat">
+                    <div class="stat-value">24/7</div>
+                    <div class="stat-label">Support Availability</div>
+                </div>
+                
+                <div class="tracker-stat">
+                    <div class="stat-value">98%</div>
+                    <div class="stat-label">Issue Resolution</div>
+                </div>
+            </div>
+            
+            <div class="tracker-progress">
+                <div class="progress-label">
+                    <span>Current Response Time:</span>
+                    <span id="responseTime">Calculating...</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="responseProgress"></div>
+                </div>
+                <div class="progress-legend">
+                    <span>0 min</span>
+                    <span>5 min</span>
+                    <span>10 min</span>
+                    <span>15+ min</span>
+                </div>
+            </div>
+            
+            <div class="tracker-actions">
+                <button class="btn btn-primary" onclick="checkResponseStatus()">
+                    <i class="fas fa-sync-alt"></i> Check Status
+                </button>
+                <button class="btn btn-secondary" onclick="escalateInquiry()">
+                    <i class="fas fa-exclamation-triangle"></i> Escalate Inquiry
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 6: ALTERNATIVE CONTACT -->
+<section class="section alt-contact-section">
+    <div class="container">
+        <div class="alt-contact-grid">
+            <div class="alt-contact-card animate-up">
+                <div class="contact-icon">
+                    <i class="fas fa-comment-dots"></i>
+                </div>
+                <h3>Live Chat</h3>
+                <p>Chat with our experts in real-time for quick answers.</p>
+                <button class="btn btn-primary" onclick="startLiveChat()">
+                    <i class="fas fa-comment"></i> Start Chat
+                </button>
+            </div>
+            
+            <div class="alt-contact-card animate-up" style="animation-delay: 0.1s">
+                <div class="contact-icon">
+                    <i class="fas fa-phone-alt"></i>
+                </div>
+                <h3>Call Us</h3>
+                <p>Speak directly with our agricultural specialists.</p>
+                <button class="btn btn-primary" onclick="callSupport()">
+                    <i class="fas fa-phone"></i> (555) 123-ATFEP
+                </button>
+            </div>
+            
+            <div class="alt-contact-card animate-up" style="animation-delay: 0.2s">
+                <div class="contact-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <h3>Email</h3>
+                <p>Send detailed inquiries or documents for review.</p>
+                <button class="btn btn-primary" onclick="emailSupport()">
+                    <i class="fas fa-paper-plane"></i> support@atfep.org
+                </button>
+            </div>
+            
+            <div class="alt-contact-card animate-up" style="animation-delay: 0.3s">
+                <div class="contact-icon">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <h3>WhatsApp</h3>
+                <p>Message us on WhatsApp for convenient communication.</p>
+                <button class="btn btn-primary" onclick="whatsappSupport()">
+                    <i class="fab fa-whatsapp"></i> +1 (555) 123-4567
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Expert Contact Modal -->
+<div class="modal" id="expertModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Contact Expert</h3>
+            <button class="modal-close" onclick="closeExpertModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="expertDetails">
+            <!-- Dynamic content loaded here -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Multi-step form functionality
+        const steps = document.querySelectorAll('.form-step');
+        const stepperItems = document.querySelectorAll('.step');
+        let currentStep = 1;
+        
+        // Farm size range display
+        const farmSizeSlider = document.getElementById('farm_size');
+        const farmSizeValue = document.getElementById('farmSizeValue');
+        
+        farmSizeSlider.addEventListener('input', function() {
+            farmSizeValue.textContent = this.value + ' acres';
+        });
+        
+        // Character counter
+        const messageTextarea = document.getElementById('message');
+        const charCount = document.getElementById('charCount');
+        
+        messageTextarea.addEventListener('input', function() {
+            charCount.textContent = this.value.length;
+        });
+        
+        // Next step buttons
+        document.querySelectorAll('.next-step').forEach(button => {
+            button.addEventListener('click', function() {
+                const nextStep = parseInt(this.getAttribute('data-next'));
+                const currentStepElement = document.getElementById('step' + currentStep);
+                const nextStepElement = document.getElementById('step' + nextStep);
+                
+                // Validate current step
+                if (validateStep(currentStep)) {
+                    // Update active step
+                    currentStepElement.classList.remove('active');
+                    nextStepElement.classList.add('active');
+                    
+                    // Update stepper
+                    stepperItems.forEach(item => {
+                        const stepNum = parseInt(item.getAttribute('data-step'));
+                        item.classList.remove('active');
+                        if (stepNum <= nextStep) {
+                            item.classList.add('active');
+                        }
+                    });
+                    
+                    currentStep = nextStep;
+                    
+                    // Update review section if on step 4
+                    if (nextStep === 4) {
+                        updateReviewSection();
+                    }
+                }
+            });
+        });
+        
+        // Previous step buttons
+        document.querySelectorAll('.prev-step').forEach(button => {
+            button.addEventListener('click', function() {
+                const prevStep = parseInt(this.getAttribute('data-prev'));
+                const currentStepElement = document.getElementById('step' + currentStep);
+                const prevStepElement = document.getElementById('step' + prevStep);
+                
+                // Update active step
+                currentStepElement.classList.remove('active');
+                prevStepElement.classList.add('active');
+                
+                // Update stepper
+                stepperItems.forEach(item => {
+                    const stepNum = parseInt(item.getAttribute('data-step'));
+                    item.classList.remove('active');
+                    if (stepNum <= prevStep) {
+                        item.classList.add('active');
+                    }
+                });
+                
+                currentStep = prevStep;
+            });
+        });
+        
+        // Step validation
+        function validateStep(step) {
+            let isValid = true;
+            
+            if (step === 1) {
+                const selectedType = document.querySelector('input[name="contact_type"]:checked');
+                if (!selectedType) {
+                    alert('Please select a contact type');
+                    isValid = false;
+                }
+            } else if (step === 2) {
+                const name = document.getElementById('name').value.trim();
+                const email = document.getElementById('email').value.trim();
+                
+                if (!name) {
+                    alert('Please enter your name');
+                    isValid = false;
+                } else if (!email || !isValidEmail(email)) {
+                    alert('Please enter a valid email address');
+                    isValid = false;
+                }
+            } else if (step === 3) {
+                const subject = document.getElementById('subject').value.trim();
+                const message = document.getElementById('message').value.trim();
+                
+                if (!subject) {
+                    alert('Please enter a subject');
+                    isValid = false;
+                } else if (!message || message.length < 10) {
+                    alert('Please enter a message (at least 10 characters)');
+                    isValid = false;
+                }
+            }
+            
+            return isValid;
+        }
+        
+        // Email validation
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        // Update review section
+        function updateReviewSection() {
+            // Contact information
+            document.getElementById('reviewName').textContent = 
+                document.getElementById('name').value || '-';
+            document.getElementById('reviewEmail').textContent = 
+                document.getElementById('email').value || '-';
+            document.getElementById('reviewPhone').textContent = 
+                document.getElementById('phone').value || '-';
+            
+            // Farming profile
+            document.getElementById('reviewFarmSize').textContent = 
+                farmSizeSlider.value + ' acres';
+            document.getElementById('reviewExperience').textContent = 
+                document.getElementById('experience').value || '-';
+            document.getElementById('reviewLocation').textContent = 
+                document.getElementById('location').value || '-';
+            
+            // Inquiry details
+            const selectedType = document.querySelector('input[name="contact_type"]:checked');
+            document.getElementById('reviewType').textContent = 
+                selectedType ? selectedType.value.toUpperCase() : '-';
+            document.getElementById('reviewSubject').textContent = 
+                document.getElementById('subject').value || '-';
+            document.getElementById('reviewUrgency').textContent = 
+                document.getElementById('urgency').value || '-';
+        }
+        
+        // Response time tracker
+        function updateResponseTracker() {
+            const responseTime = Math.floor(Math.random() * 20) + 1; // 1-20 minutes
+            const progress = Math.min(100, (responseTime / 15) * 100);
+            
+            document.getElementById('responseTime').textContent = 
+                `${responseTime} minute${responseTime !== 1 ? 's' : ''}`;
+            document.getElementById('responseProgress').style.width = `${progress}%`;
+            
+            // Color based on response time
+            if (responseTime <= 5) {
+                document.getElementById('responseProgress').style.background = '#00ff9d';
+            } else if (responseTime <= 10) {
+                document.getElementById('responseProgress').style.background = '#ffaa00';
+            } else {
+                document.getElementById('responseProgress').style.background = '#ff3366';
+            }
+        }
+        
+        // Update tracker every 30 seconds
+        updateResponseTracker();
+        setInterval(updateResponseTracker, 30000);
+        
+        // Form submission
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show success message
+            alert('Your inquiry has been submitted successfully! Our team will contact you shortly.');
+            
+            // Reset form
+            this.reset();
+            currentStep = 1;
+            
+            // Reset steps
+            steps.forEach(step => step.classList.remove('active'));
+            document.getElementById('step1').classList.add('active');
+            
+            stepperItems.forEach(item => {
+                item.classList.remove('active');
+                if (parseInt(item.getAttribute('data-step')) === 1) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Reset farm size display
+            farmSizeValue.textContent = '0 acres';
+        });
+        
+        // Expert contact functions
+        window.contactExpert = function(expertId) {
+            const experts = {
+                'sarah': {
+                    name: 'Dr. Sarah Mitchell',
+                    role: 'Agricultural Technology Director',
+                    email: 'sarah@atfep.org',
+                    phone: '(555) 123-4567',
+                    specialties: ['IoT Systems', 'Drones', 'Automation']
+                },
+                'james': {
+                    name: 'James Wilson',
+                    role: 'Land Acquisition Specialist',
+                    email: 'james@atfep.org',
+                    phone: '(555) 123-4568',
+                    specialties: ['Land Evaluation', 'Financing', 'Legal']
+                },
+                'maria': {
+                    name: 'Maria Rodriguez',
+                    role: 'Program Coordinator',
+                    email: 'maria@atfep.org',
+                    phone: '(555) 123-4569',
+                    specialties: ['Grants', 'Training', 'Compliance']
+                }
+            };
+            
+            const expert = experts[expertId];
+            const details = `
+                <div class="expert-modal">
+                    <div class="expert-info">
+                        <h4>${expert.name}</h4>
+                        <p>${expert.role}</p>
+                    </div>
+                    
+                    <div class="expert-contact">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>${expert.email}</span>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <span>${expert.phone}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="expert-specialties">
+                        <h5>Specialties:</h5>
+                        <div class="specialties-list">
+                            ${expert.specialties.map(s => `<span class="specialty">${s}</span>`).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="sendMessageToExpert('${expertId}')">
+                            <i class="fas fa-comment"></i> Send Message
+                        </button>
+                        <button class="btn btn-secondary" onclick="scheduleWithExpert('${expertId}')">
+                            <i class="fas fa-calendar"></i> Schedule Meeting
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('expertDetails').innerHTML = details;
+            document.getElementById('expertModal').style.display = 'block';
+        };
+        
+        window.closeExpertModal = function() {
+            document.getElementById('expertModal').style.display = 'none';
+        };
+        
+        // Other contact functions
+        window.getDirections = function(office) {
+            const offices = {
+                'hq': '123+AgriTech+Plaza+Sacramento+CA',
+                'midwest': '456+Farmland+Avenue+Des+Moines+IA',
+                'research': '789+Tech+Farm+Road+Raleigh+NC'
+            };
+            
+            window.open(`https://maps.google.com/?q=${offices[office]}`, '_blank');
+        };
+        
+        window.callOffice = function(office) {
+            const numbers = {
+                'hq': '555123ATFEP',
+                'midwest': '515555ATFEP',
+                'research': '919555ATFEP'
+            };
+            
+            alert(`Calling ${office} office: ${numbers[office]}`);
+        };
+        
+        window.callSupport = function() {
+            alert('Calling support: (555) 123-ATFEP');
+        };
+        
+        window.emailSupport = function() {
+            window.location.href = 'mailto:support@atfep.org';
+        };
+        
+        window.whatsappSupport = function() {
+            window.open('https://wa.me/15551234567', '_blank');
+        };
+        
+        window.startLiveChat = function() {
+            alert('Live chat would open here');
+        };
+        
+        window.scheduleCall = function(expertId) {
+            window.location.href = `/contact?expert=${expertId}&type=schedule`;
+        };
+        
+        window.openOfficeMap = function() {
+            alert('Interactive office map would open here');
+        };
+        
+        window.checkResponseStatus = function() {
+            alert('Checking response status...');
+            updateResponseTracker();
+        };
+        
+        window.escalateInquiry = function() {
+            const reason = prompt('Please describe why you need to escalate your inquiry:');
+            if (reason) {
+                alert('Your inquiry has been escalated. A manager will contact you shortly.');
+            }
+        };
+        
+        window.sendMessageToExpert = function(expertId) {
+            const message = prompt(`What would you like to ask ${expertId}?`);
+            if (message) {
+                alert(`Message sent to ${expertId}!`);
+                closeExpertModal();
+            }
+        };
+        
+        window.scheduleWithExpert = function(expertId) {
+            const date = prompt(`Preferred date to meet with ${expertId} (YYYY-MM-DD):`);
+            if (date) {
+                alert(`Meeting scheduled with ${expertId} on ${date}!`);
+                closeExpertModal();
+            }
+        };
+        
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('expertModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - ATFEP{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div class="error-content">
+        <div class="error-code">500</div>
+        <h1>Agricultural System Malfunction</h1>
+        <p>Our farming systems are experiencing technical difficulties. Our team has been notified and is working to resolve the issue.</p>
+        
+        <div class="error-details">
+            <h3><i class="fas fa-tools"></i> What happened?</h3>
+            <p>The server encountered an internal error while processing your request.</p>
+            
+            <h3><i class="fas fa-seedling"></i> What can you do?</h3>
+            <ul>
+                <li>Refresh the page</li>
+                <li>Return to the homepage</li>
+                <li>Contact our support team if the problem persists</li>
+            </ul>
+        </div>
+        
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                <i class="fas fa-home"></i> Go Home
+            </a>
+            <a href="{{ url_for('contact') }}" class="btn btn-secondary">
+                <i class="fas fa-headset"></i> Contact Support
+            </a>
+            <button class="btn btn-outline" onclick="location.reload()">
+                <i class="fas fa-redo"></i> Refresh Page
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,640 @@
+{% extends "base.html" %}
+
+{% block title %}Farming Programs - Agricultural Expansion Initiatives{% endblock %}
+
+{% block content %}
+<!-- SECTION 1: PROGRAM HERO -->
+<section class="hero programs-hero">
+    <div class="hero-content">
+        <h1>Transform Your Farming <span class="highlight">Future</span></h1>
+        <p class="lead">Join innovative agricultural programs designed to maximize your farm's potential through technology, training, and financial support.</p>
+        
+        <div class="program-stats">
+            <div class="stat">
+                <span class="stat-number" data-count="250">0</span>
+                <span class="stat-label">Active Programs</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number" data-count="85">0</span>
+                <span class="stat-label">Success Rate</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number" data-count="1250">0</span>
+                <span class="stat-label">Farmers Trained</span>
+            </div>
+        </div>
+        
+        <div class="hero-buttons">
+            <a href="#programs" class="btn btn-primary">
+                <i class="fas fa-rocket"></i> Explore Programs
+            </a>
+            <a href="#calculator" class="btn btn-secondary">
+                <i class="fas fa-calculator"></i> Funding Calculator
+            </a>
+        </div>
+    </div>
+    
+    <div class="hero-scroll">
+        <a href="#programs" class="scroll-down">
+            <i class="fas fa-chevron-down"></i>
+        </a>
+    </div>
+</section>
+
+<!-- SECTION 2: PROGRAM CATEGORIES -->
+<section id="programs" class="section categories-section">
+    <div class="container">
+        <div class="section-header animate-left">
+            <h2><i class="fas fa-layer-group"></i> Program Categories</h2>
+            <p class="section-subtitle">Specialized initiatives for every farming need</p>
+        </div>
+        
+        <div class="categories-grid">
+            <div class="category-card animate-up">
+                <div class="category-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h3>Training & Education</h3>
+                <p>Modern farming techniques, technology adoption, and business management skills.</p>
+                <div class="category-stats">
+                    <span><i class="fas fa-users"></i> 45 Programs</span>
+                    <span><i class="fas fa-clock"></i> 3-6 Months</span>
+                </div>
+                <a href="?type=training" class="btn btn-outline btn-sm">
+                    Explore Training
+                </a>
+            </div>
+            
+            <div class="category-card animate-up" style="animation-delay: 0.1s">
+                <div class="category-icon">
+                    <i class="fas fa-hand-holding-usd"></i>
+                </div>
+                <h3>Financial Support</h3>
+                <p>Grants, subsidies, low-interest loans, and equipment financing options.</p>
+                <div class="category-stats">
+                    <span><i class="fas fa-users"></i> 28 Programs</span>
+                    <span><i class="fas fa-dollar-sign"></i> Up to $100K</span>
+                </div>
+                <a href="?type=subsidy" class="btn btn-outline btn-sm">
+                    View Funding
+                </a>
+            </div>
+            
+            <div class="category-card animate-up" style="animation-delay: 0.2s">
+                <div class="category-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3>Technology Adoption</h3>
+                <p>IoT systems, drones, automation, and precision farming technologies.</p>
+                <div class="category-stats">
+                    <span><i class="fas fa-users"></i> 32 Programs</span>
+                    <span><i class="fas fa-microchip"></i> Tech-Focused</span>
+                </div>
+                <a href="?type=technology" class="btn btn-outline btn-sm">
+                    Discover Tech
+                </a>
+            </div>
+            
+            <div class="category-card animate-up" style="animation-delay: 0.3s">
+                <div class="category-icon">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <h3>Sustainability</h3>
+                <p>Organic farming, water conservation, renewable energy, and carbon credits.</p>
+                <div class="category-stats">
+                    <span><i class="fas fa-users"></i> 38 Programs</span>
+                    <span><i class="fas fa-seedling"></i> Eco-Friendly</span>
+                </div>
+                <a href="?type=sustainability" class="btn btn-outline btn-sm">
+                    Go Green
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 3: ACTIVE PROGRAMS -->
+<section class="section section-light">
+    <div class="container">
+        <div class="section-header animate-right">
+            <h2><i class="fas fa-bolt"></i> Active Programs</h2>
+            <p class="section-subtitle">Currently open for applications</p>
+        </div>
+        
+        <div class="program-filters">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All Programs</button>
+                {% for type in program_types %}
+                <button class="filter-btn" data-filter="{{ type|lower }}">
+                    {{ type|title }}
+                </button>
+                {% endfor %}
+            </div>
+            
+            <div class="search-box">
+                <input type="text" id="programSearch" placeholder="Search programs...">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+        
+        <div class="programs-grid">
+            {% for program in programs %}
+            <div class="program-card animate-up" 
+                 data-category="{{ program.program_type|lower }}"
+                 data-search="{{ program.title|lower }} {{ program.description|lower }}">
+                <div class="program-header">
+                    <div class="program-badge">
+                        <span class="badge-type">{{ program.program_type|upper }}</span>
+                        <span class="badge-status status-{{ program.status }}">
+                            {{ program.status|upper }}
+                        </span>
+                    </div>
+                    
+                    {% if program.is_featured %}
+                    <div class="program-featured">
+                        <i class="fas fa-star"></i> Featured
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="program-content">
+                    <h3>{{ program.title }}</h3>
+                    <p class="program-description">{{ program.description[:120] }}...</p>
+                    
+                    <div class="program-details">
+                        <div class="detail">
+                            <i class="fas fa-calendar-alt"></i>
+                            <div>
+                                <strong>Duration</strong>
+                                <span>{{ program.duration or '6 months' }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="detail">
+                            <i class="fas fa-user-check"></i>
+                            <div>
+                                <strong>Eligibility</strong>
+                                <span>{{ program.eligibility[:50] }}...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="program-dates">
+                        <span class="date-start">
+                            <i class="fas fa-play-circle"></i>
+                            {{ program.start_date.strftime('%b %d, %Y') }}
+                        </span>
+                        
+                        {% if program.end_date %}
+                        <span class="date-end">
+                            <i class="fas fa-flag-checkered"></i>
+                            {{ program.end_date.strftime('%b %d, %Y') }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="program-actions">
+                        <button class="btn btn-primary" onclick="viewProgramDetails('{{ program.id }}')">
+                            <i class="fas fa-info-circle"></i> Details
+                        </button>
+                        <button class="btn btn-secondary" onclick="applyProgram('{{ program.id }}')">
+                            <i class="fas fa-file-signature"></i> Apply Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if not programs %}
+        <div class="no-programs animate-up">
+            <div class="no-programs-icon">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <h3>No Programs Available</h3>
+            <p>Check back soon for new program announcements</p>
+            <button class="btn btn-primary" onclick="subscribeUpdates()">
+                <i class="fas fa-bell"></i> Notify Me
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- SECTION 4: PROGRAM TIMELINE -->
+<section class="section timeline-section">
+    <div class="container">
+        <div class="section-header animate-left">
+            <h2><i class="fas fa-stream"></i> Program Timeline</h2>
+            <p class="section-subtitle">Upcoming program milestones and deadlines</p>
+        </div>
+        
+        <div class="timeline">
+            {% for i in range(5) %}
+            <div class="timeline-item animate-up" style="animation-delay: {{ i * 0.1 }}s">
+                <div class="timeline-date">
+                    <span class="month">MAR</span>
+                    <span class="day">15</span>
+                    <span class="year">2026</span>
+                </div>
+                
+                <div class="timeline-content">
+                    <h3>Smart Irrigation Training</h3>
+                    <p>Learn advanced water management techniques for sustainable farming.</p>
+                    
+                    <div class="timeline-meta">
+                        <span><i class="fas fa-users"></i> 25 spots remaining</span>
+                        <span><i class="fas fa-clock"></i> Deadline approaching</span>
+                    </div>
+                    
+                    <button class="btn btn-sm btn-primary">
+                        Register Now
+                    </button>
+                </div>
+                
+                <div class="timeline-status">
+                    <div class="status-dot active"></div>
+                    <span class="status-text">Open</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 5: FUNDING CALCULATOR -->
+<section id="calculator" class="section section-dark">
+    <div class="container">
+        <div class="section-header animate-right">
+            <h2><i class="fas fa-calculator"></i> Funding Calculator</h2>
+            <p class="section-subtitle">Estimate your eligibility and potential funding</p>
+        </div>
+        
+        <div class="calculator-container">
+            <div class="calculator-inputs">
+                <div class="input-group">
+                    <label for="farmSize">Farm Size (acres)</label>
+                    <input type="range" id="farmSize" min="1" max="1000" value="50" step="1">
+                    <span id="farmSizeValue">50 acres</span>
+                </div>
+                
+                <div class="input-group">
+                    <label for="farmType">Farm Type</label>
+                    <select id="farmType">
+                        <option value="vegetable">Vegetable Farming</option>
+                        <option value="fruit">Fruit Orchards</option>
+                        <option value="grain">Grain Crops</option>
+                        <option value="livestock">Livestock</option>
+                        <option value="mixed">Mixed Farming</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="experience">Years of Experience</label>
+                    <input type="range" id="experience" min="0" max="30" value="5" step="1">
+                    <span id="experienceValue">5 years</span>
+                </div>
+                
+                <div class="input-group">
+                    <label for="revenue">Annual Revenue</label>
+                    <select id="revenue">
+                        <option value="low">Under $50,000</option>
+                        <option value="medium">$50,000 - $200,000</option>
+                        <option value="high">Over $200,000</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="calculator-results">
+                <div class="result-card">
+                    <h3>Estimated Funding</h3>
+                    <div class="result-amount">
+                        <span class="currency">$</span>
+                        <span id="fundingAmount">25,000</span>
+                    </div>
+                    <p class="result-note">Based on your inputs</p>
+                </div>
+                
+                <div class="result-details">
+                    <h4>Eligible Programs</h4>
+                    <ul class="eligible-list">
+                        <li><i class="fas fa-check"></i> Small Farm Grant</li>
+                        <li><i class="fas fa-check"></i> Technology Adoption</li>
+                        <li><i class="fas fa-check"></i> Sustainable Practices</li>
+                        <li><i class="fas fa-times"></i> Large Scale Operations</li>
+                    </ul>
+                    
+                    <button class="btn btn-primary" onclick="applyFunding()">
+                        <i class="fas fa-file-contract"></i> Apply for Funding
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 6: SUCCESS STORIES -->
+<section class="section success-section">
+    <div class="container">
+        <div class="section-header animate-left">
+            <h2><i class="fas fa-trophy"></i> Success Stories</h2>
+            <p class="section-subtitle">Farmers who transformed their operations</p>
+        </div>
+        
+        <div class="success-stories">
+            <div class="story-card animate-up">
+                <div class="story-image">
+                    <img src="https://via.placeholder.com/400x300" alt="Success Story">
+                    <div class="story-badge">
+                        <i class="fas fa-award"></i>
+                        Success Story
+                    </div>
+                </div>
+                
+                <div class="story-content">
+                    <h3>From 10 to 100 Acres</h3>
+                    <p class="story-excerpt">"The ATFEP expansion program helped me scale my vegetable farm tenfold in just two years."</p>
+                    
+                    <div class="story-metrics">
+                        <div class="metric">
+                            <span class="metric-value">+300%</span>
+                            <span class="metric-label">Revenue Increase</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-value">12</span>
+                            <span class="metric-label">Jobs Created</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-outline" onclick="viewStory(1)">
+                        <i class="fas fa-play-circle"></i> Watch Story
+                    </button>
+                </div>
+            </div>
+            
+            <div class="story-card animate-up" style="animation-delay: 0.1s">
+                <div class="story-image">
+                    <img src="https://via.placeholder.com/400x300" alt="Success Story">
+                    <div class="story-badge">
+                        <i class="fas fa-leaf"></i>
+                        Sustainability
+                    </div>
+                </div>
+                
+                <div class="story-content">
+                    <h3>Water Conservation Champion</h3>
+                    <p class="story-excerpt">"Reduced water usage by 60% while increasing yield through smart irrigation training."</p>
+                    
+                    <div class="story-metrics">
+                        <div class="metric">
+                            <span class="metric-value">-60%</span>
+                            <span class="metric-label">Water Usage</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-value">+25%</span>
+                            <span class="metric-label">Yield Increase</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-outline" onclick="viewStory(2)">
+                        <i class="fas fa-play-circle"></i> Watch Story
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 7: CALL TO ACTION -->
+<section class="section cta-section">
+    <div class="container">
+        <div class="cta-content animate-up">
+            <h2>Ready to Transform Your Farm?</h2>
+            <p>Join thousands of successful farmers who have leveraged ATFEP programs to achieve their agricultural goals.</p>
+            
+            <div class="cta-buttons">
+                <a href="{{ url_for('contact') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-comments"></i> Get Program Advice
+                </a>
+                <button class="btn btn-secondary btn-lg" onclick="downloadBrochure()">
+                    <i class="fas fa-download"></i> Download Program Guide
+                </button>
+            </div>
+            
+            <div class="cta-features">
+                <div class="feature">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Guaranteed Support</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-clock"></i>
+                    <span>Quick Approval</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>Expert Training</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Program Details Modal -->
+<div class="modal" id="programModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Program Details</h3>
+            <button class="modal-close" onclick="closeProgramModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="programDetails">
+            <!-- Dynamic content loaded here -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Program filtering
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const programCards = document.querySelectorAll('.program-card');
+        const searchInput = document.getElementById('programSearch');
+        
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const filter = this.getAttribute('data-filter');
+                
+                // Update active button
+                filterBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Filter cards
+                programCards.forEach(card => {
+                    const category = card.getAttribute('data-category');
+                    
+                    if (filter === 'all' || category === filter) {
+                        card.style.display = 'block';
+                        setTimeout(() => card.classList.add('show'), 10);
+                    } else {
+                        card.classList.remove('show');
+                        setTimeout(() => card.style.display = 'none', 300);
+                    }
+                });
+            });
+        });
+        
+        // Search functionality
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            
+            programCards.forEach(card => {
+                const searchText = card.getAttribute('data-search');
+                
+                if (searchText.includes(query)) {
+                    card.style.display = 'block';
+                    setTimeout(() => card.classList.add('show'), 10);
+                } else {
+                    card.classList.remove('show');
+                    setTimeout(() => card.style.display = 'none', 300);
+                }
+            });
+        });
+        
+        // Funding calculator
+        const farmSizeSlider = document.getElementById('farmSize');
+        const farmSizeValue = document.getElementById('farmSizeValue');
+        const experienceSlider = document.getElementById('experience');
+        const experienceValue = document.getElementById('experienceValue');
+        const farmTypeSelect = document.getElementById('farmType');
+        const revenueSelect = document.getElementById('revenue');
+        const fundingAmount = document.getElementById('fundingAmount');
+        
+        function calculateFunding() {
+            const size = parseInt(farmSizeSlider.value);
+            const experience = parseInt(experienceSlider.value);
+            const type = farmTypeSelect.value;
+            const revenue = revenueSelect.value;
+            
+            // Base calculation
+            let funding = size * 100; // $100 per acre
+            
+            // Experience multiplier
+            if (experience > 10) funding *= 1.5;
+            else if (experience > 5) funding *= 1.2;
+            
+            // Type multiplier
+            const typeMultipliers = {
+                'vegetable': 1.2,
+                'fruit': 1.5,
+                'grain': 1.0,
+                'livestock': 1.8,
+                'mixed': 1.3
+            };
+            funding *= typeMultipliers[type] || 1;
+            
+            // Revenue adjustment
+            if (revenue === 'low') funding *= 1.3;
+            else if (revenue === 'medium') funding *= 1.0;
+            else funding *= 0.8;
+            
+            // Cap at $100,000
+            funding = Math.min(funding, 100000);
+            
+            fundingAmount.textContent = Math.round(funding).toLocaleString();
+        }
+        
+        farmSizeSlider.addEventListener('input', function() {
+            farmSizeValue.textContent = this.value + ' acres';
+            calculateFunding();
+        });
+        
+        experienceSlider.addEventListener('input', function() {
+            experienceValue.textContent = this.value + ' years';
+            calculateFunding();
+        });
+        
+        farmTypeSelect.addEventListener('change', calculateFunding);
+        revenueSelect.addEventListener('change', calculateFunding);
+        
+        // Initialize calculation
+        calculateFunding();
+        
+        // Modal functions
+        window.viewProgramDetails = function(programId) {
+            // In a real app, this would fetch program details
+            const details = `
+                <h4>Smart Farming Program</h4>
+                <p>This program provides comprehensive training in modern agricultural technologies.</p>
+                
+                <div class="modal-details">
+                    <div class="detail-row">
+                        <strong>Duration:</strong> 6 months
+                    </div>
+                    <div class="detail-row">
+                        <strong>Funding:</strong> Up to $50,000
+                    </div>
+                    <div class="detail-row">
+                        <strong>Requirements:</strong> Minimum 2 years farming experience
+                    </div>
+                    <div class="detail-row">
+                        <strong>Application Deadline:</strong> April 30, 2026
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="applyProgram('${programId}')">
+                        Apply Now
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadProgramInfo('${programId}')">
+                        Download Info Pack
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('programDetails').innerHTML = details;
+            document.getElementById('programModal').style.display = 'block';
+        };
+        
+        window.closeProgramModal = function() {
+            document.getElementById('programModal').style.display = 'none';
+        };
+        
+        window.applyProgram = function(programId) {
+            window.location.href = `/contact?program=${programId}&type=application`;
+        };
+        
+        // Other functions
+        window.subscribeUpdates = function() {
+            const email = prompt('Enter your email for program updates:');
+            if (email) {
+                alert(`You'll be notified about new programs at ${email}`);
+            }
+        };
+        
+        window.viewStory = function(storyId) {
+            alert(`Story ${storyId} video would play here`);
+        };
+        
+        window.applyFunding = function() {
+            window.location.href = '/contact?type=funding';
+        };
+        
+        window.downloadBrochure = function() {
+            alert('Program guide download would start here');
+        };
+        
+        window.downloadProgramInfo = function(programId) {
+            alert(`Information pack for program ${programId} would download`);
+        };
+        
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('programModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+    });
+</script>
+{% endblock %}

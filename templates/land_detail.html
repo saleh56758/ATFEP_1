@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}{{ land.title }} - Agricultural Land Details{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@2.4.0/css/lightgallery-bundle.min.css">
+{% endblock %}
+
+{% block content %}
+<!-- SECTION 1: LAND HERO -->
+<section class="hero land-detail-hero">
+    <div class="hero-content">
+        <div class="land-breadcrumb">
+            <a href="{{ url_for('lands') }}"><i class="fas fa-chevron-left"></i> Back to Lands</a>
+        </div>
+
+        <h1>{{ land.title }}</h1>
+        <div class="land-meta">
+            <span class="meta-item">
+                <i class="fas fa-map-marker-alt"></i>
+                {{ land.location }}
+            </span>
+            <span class="meta-item">
+                <i class="fas fa-eye"></i>
+                {{ land.views }} views
+            </span>
+            <span class="meta-item">
+                <i class="fas fa-calendar"></i>
+                Listed {{ land.created_at.strftime('%B %d, %Y') }}
+            </span>
+        </div>
+
+        <div class="land-price">
+            <span class="price-main">${{ "{:,.0f}".format(land.price) }}</span>
+            <span class="price-detail">Total Price</span>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 2: IMAGE GALLERY -->
+<section class="section gallery-section">
+    <div class="container">
+        <div class="gallery-container" id="lightgallery">
+            <div class="main-gallery">
+                <div class="gallery-item active" data-src="{{ url_for('static', filename='images/farm1.jpg') }}">
+                    <img src="{{ url_for('static', filename='images/farm1.jpg') }}" alt="{{ land.title }}">
+                </div>
+                <div class="gallery-item" data-src="{{ url_for('static', filename='images/farm2.jpg') }}">
+                    <img src="{{ url_for('static', filename='images/farm2.jpg') }}" alt="{{ land.title }} - View 2">
+                </div>
+                <div class="gallery-item" data-src="{{ url_for('static', filename='images/farm3.jpg') }}">
+                    <img src="{{ url_for('static', filename='images/farm3.jpg') }}" alt="{{ land.title }} - View 3">
+                </div>
+            </div>
+
+            <div class="gallery-thumbnails">
+                {% for i in range(1, 4) %}
+                const price = {{ land.price|tojson }};
+
+                    <img src="{{ url_for('static', filename='images/farm' ~ i ~ '.jpg') }}">
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="gallery-actions">
+                <button class="btn btn-primary" onclick="openGallery()">
+                    <i class="fas fa-expand"></i> View All Photos
+                </button>
+                <button class="btn btn-secondary" onclick="downloadBrochure()">
+                    <i class="fas fa-download"></i> Download Brochure
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 3: LAND DETAILS -->
+<section class="section section-light">
+    <div class="container">
+        <div class="land-details-grid">
+            <div class="details-main">
+                <h2><i class="fas fa-info-circle"></i> Land Description</h2>
+                <div class="description-content">
+                    {{ land.description|safe }}
+                </div>
+
+                <h2><i class="fas fa-clipboard-list"></i> Key Features</h2>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-arrows-alt"></i></div>
+                        <div class="feature-content">
+                            <h4>Land Size</h4>
+                            <p>{{ land.size }} acres</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-mountain"></i></div>
+                        <div class="feature-content">
+                            <h4>Soil Type</h4>
+                            <p>{{ land.soil_type or 'Loamy Soil' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-tint"></i></div>
+                        <div class="feature-content">
+                            <h4>Water Source</h4>
+                            <p>{{ land.water_source or 'Well Water' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                        <div class="feature-content">
+                            <h4>Electricity</h4>
+                            <p>{{ 'Available' if land.electricity else 'Not Available' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-road"></i></div>
+                        <div class="feature-content">
+                            <h4>Road Access</h4>
+                            <p>{{ 'Paved Road Access' if land.road_access else 'Limited Access' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon"><i class="fas fa-sun"></i></div>
+                        <div class="feature-content">
+                            <h4>Sun Exposure</h4>
+                            <p>Full Day Sunlight</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-sidebar">
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-dollar-sign"></i> Price Details</h3>
+                    <div class="price-breakdown">
+                        <div class="price-item"><span>Land Price</span><span>${{ "{:,.0f}".format(land.price) }}</span></div>
+                        <div class="price-item"><span>Registration Fees</span><span>$5,000</span></div>
+                        <div class="price-item"><span>Legal Fees</span><span>$2,500</span></div>
+                        <div class="price-item total">
+                            <span>Total Estimated Cost</span>
+                            <span>${{ "{:,.0f}".format(land.price + 7500) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- REQUIRED FIX: missing LightGallery plugins -->
+<script src="https://cdn.jsdelivr.net/npm/lightgallery@2.4.0/plugins/zoom/lg-zoom.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightgallery@2.4.0/plugins/thumbnail/lg-thumbnail.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lightgallery@2.4.0/lightgallery.umd.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    function changeGalleryImage(index) {
+        const items = document.querySelectorAll('.gallery-item');
+        const thumbnails = document.querySelectorAll('.thumbnail');
+        items.forEach(i => i.classList.remove('active'));
+        thumbnails.forEach(t => t.classList.remove('active'));
+        items[index - 1].classList.add('active');
+        thumbnails[index - 1].classList.add('active');
+    }
+    window.changeGalleryImage = changeGalleryImage;
+
+    window.openGallery = function () {
+        const gallery = lightGallery(document.getElementById('lightgallery'), {
+            plugins: [lgZoom, lgThumbnail],
+            speed: 500,
+            download: false
+        });
+        gallery.openGallery();
+    };
+
+    window.downloadBrochure = function () {
+        alert('Brochure download would start here');
+    };
+
+});
+</script>
+{% endblock %}
